@@ -20,7 +20,7 @@ export function QuickStart() {
   const [taskId, setTaskId] = useState<string | null>(null);
   const [presetId, setPresetId] = useState("standard");
 
-  const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[1];
+  const preset = PRESETS.find((p) => p.id === presetId) ?? PRESETS[1]!;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

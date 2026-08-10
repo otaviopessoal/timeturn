@@ -23,8 +23,8 @@ function ThemeSync() {
     const root = document.documentElement;
     root.classList.toggle("dark", settings.theme === "dark");
     root.classList.toggle("light", settings.theme === "light");
-    const acc = ACCENTS.find((a) => a.id === settings.accent) ?? ACCENTS[0];
-    const [h, c] = acc.value.split(" ");
+    const acc = ACCENTS.find((a) => a.id === settings.accent) ?? ACCENTS[0]!;
+    const [h = "38", c = "0.16"] = acc.value.split(" ");
     root.style.setProperty("--acc-h", h);
     root.style.setProperty("--acc-c", c);
   }, [settings.theme, settings.accent]);
