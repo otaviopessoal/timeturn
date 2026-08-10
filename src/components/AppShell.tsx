@@ -1,0 +1,158 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { BarChart3, CheckSquare, Repeat, Settings as SettingsIcon, StickyNote, Timer } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ACCENTS, hydrate, setName, useStore } from "@/lib/store";
+import { TimerProvider } from "@/lib/timer";
+import { cn } from "@/lib/utils";
+import { HeaderBar } from "./HeaderBar";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export const NAV = [
+  { to: "/", label: "Focus", icon: Timer },
+  { to: "/tasks", label: "Tasks", icon: CheckSquare },
+  { to: "/habits", label: "Habits", icon: Repeat },
+  { to: "/notes", label: "Notes", icon: StickyNote },
+  { to: "/statistics", label: "Statistics", icon: BarChart3 },
+  { to: "/settings", label: "Settings", icon: SettingsIcon },
+] as const;
+
+function ThemeSync() {
+  const settings = useStore((s) => s.settings);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle("dark", settings.theme === "dark");
+    root.classList.toggle("light", settings.theme === "light");
+    const acc = ACCENTS.find((a) => a.id === settings.accent) ?? ACCENTS[0];
+    const [h, c] = acc.value.split(" ");
+    root.style.setProperty("--acc-h", h);
+    root.style.setProperty("--acc-c", c);
+  }, [settings.theme, settings.accent]);
+  return null;
+}
+
+function NameGate({ children }: { children: ReactNode }) {
+  const userName = useStore((s) => s.userName);
+  const [ready, setReady] = useState(false);
+  const [value, setValue] = useState("");
+
+  useEffect(() => {
+    hydrate();
+    setReady(true);
+  }, []);
+
+  if (!ready) return null;
+
+  if (!userName) {
+    return (
+      <div className="relative flex min-h-screen items-center justify-center px-6">
+        <div className="pointer-events-none absolute inset-0 glow" />
+        <form
+          className="panel pop-in relative w-full max-w-md p-8"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (value.trim()) setName(value.trim());
+          }}
+        >
+          <p className="label-xs">Time Turn</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">What&apos;s your name?</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Don&apos;t wait for pressure. Create it. Everything stays on this device.
+          </p>
+          <Input
+            autoFocus
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="Your name"
+            className="mt-6 h-12 text-base"
+          />
+          <Button type="submit" className="mt-4 h-12 w-full text-base font-semibold" disabled={!value.trim()}>
+            Enter TIME TURN
+          </Button>
+        </form>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+function SideNav() {
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  return (
+    <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-6 lg:flex">
+      <div className="px-3">
+        <div className="font-display text-lg font-bold tracking-[0.18em]">TIME TURN</div>
+        <div className="mt-1 text-xs text-muted-foreground">For Procrastinators.</div>
+      </div>
+      <nav className="mt-8 flex flex-col gap-1">
+        {NAV.map((item) => {
+          const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                active
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
+              )}
+            >
+              <item.icon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{item.label}</span>
+              {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-auto px-3 text-[11px] leading-relaxed text-muted-foreground">
+        TIME IS THE PRESSURE.
+        <br />
+        Local-first · no account needed.
+      </div>
+    </aside>
+  );
+}
+
+function BottomNav() {
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-sidebar/95 backdrop-blur lg:hidden">
+      {NAV.map((item) => {
+        const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            className={cn(
+              "flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition-colors",
+              active ? "text-primary" : "text-muted-foreground",
+            )}
+          >
+            <item.icon className="h-5 w-5" />
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <TimerProvider>
+      <ThemeSync />
+      <NameGate>
+        <div className="flex min-h-screen w-full">
+          <SideNav />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <HeaderBar />
+            <main className="min-w-0 flex-1 px-4 pb-24 pt-6 sm:px-6 lg:pb-10">{children}</main>
+          </div>
+          <BottomNav />
+        </div>
+      </NameGate>
+    </TimerProvider>
+  );
+}
