@@ -1,0 +1,88 @@
+export type Priority = "low" | "medium" | "high";
+
+export type Task = {
+  id: string;
+  title: string;
+  priority: Priority;
+  estimateMin: number;
+  deadline: string | null; // "HH:MM"
+  goal: string;
+  done: boolean;
+  createdAt: number;
+  completedAt: number | null;
+};
+
+export type Note = {
+  id: string;
+  title: string;
+  body: string;
+  pinned: boolean;
+  updatedAt: number;
+};
+
+export type Habit = {
+  id: string;
+  name: string;
+  icon: string;
+  frequency: number; // times per week target
+  goal: string;
+  log: Record<string, boolean>; // yyyy-mm-dd -> done
+  createdAt: number;
+};
+
+export type Session = {
+  id: string;
+  startedAt: number;
+  endedAt: number;
+  plannedMin: number;
+  actualMin: number;
+  taskId: string | null;
+  taskTitle: string;
+  status: "completed" | "interrupted";
+  mode: string;
+  kind: "focus" | "break";
+};
+
+export type TimerState = {
+  kind: "focus" | "break";
+  presetId: string;
+  focusMin: number;
+  breakMin: number;
+  totalSessions: number;
+  sessionIndex: number;
+  durationMs: number;
+  startedAt: number | null; // epoch ms when current run started
+  remainingMs: number; // remaining when paused / not running
+  running: boolean;
+  taskId: string | null;
+  intensity: "normal" | "focus" | "hard";
+  startedRealAt: number | null; // when the whole session began
+};
+
+export type Settings = {
+  theme: "dark" | "light";
+  accent: string;
+  hour12: boolean;
+  showDate: boolean;
+  autoStartBreak: boolean;
+  autoStartNext: boolean;
+  soundsEnabled: boolean;
+  volume: number;
+  alertSound: "chime" | "beep" | "bell";
+  notifyTimer: boolean;
+  notifyBreak: boolean;
+  notifyDeadline: boolean;
+  musicUrl: string;
+};
+
+export type AppState = {
+  version: 1;
+  userName: string | null;
+  settings: Settings;
+  tasks: Task[];
+  notes: Note[];
+  habits: Habit[];
+  sessions: Session[];
+  scratch: string;
+  timer: TimerState;
+};
