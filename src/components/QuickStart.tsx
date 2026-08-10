@@ -14,7 +14,8 @@ import {
 import { cn } from "@/lib/utils";
 
 export function QuickStart() {
-  const tasks = useStore((s) => s.tasks.filter((t) => !t.done));
+  const allTasks = useStore((s) => s.tasks);
+  const tasks = allTasks.filter((t) => !t.done);
   const timer = useTimer();
   const [open, setOpen] = useState(false);
   const [taskId, setTaskId] = useState<string | null>(null);

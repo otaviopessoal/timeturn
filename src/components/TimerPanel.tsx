@@ -38,7 +38,8 @@ function Ring({ progress, urgent }: { progress: number; urgent: boolean }) {
 export function TimerPanel() {
   const timer = useTimer();
   const state = useStore((s) => s.timer);
-  const tasks = useStore((s) => s.tasks.filter((t) => !t.done));
+  const allTasks = useStore((s) => s.tasks);
+  const tasks = allTasks.filter((t) => !t.done);
   const scratch = useStore((s) => s.scratch);
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [custom, setCustom] = useState({ focus: 45, break: 10, sessions: 4 });

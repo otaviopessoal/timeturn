@@ -3,7 +3,8 @@ import { fmtMinutes } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
 export function SessionHistory({ limit = 20 }: { limit?: number }) {
-  const sessions = useStore((s) => s.sessions.filter((x) => x.kind === "focus").slice(0, limit));
+  const all = useStore((s) => s.sessions);
+  const sessions = all.filter((x) => x.kind === "focus").slice(0, limit);
 
   return (
     <section className="panel p-5">
