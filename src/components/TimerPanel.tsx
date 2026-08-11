@@ -55,6 +55,8 @@ function Digits({ value, className }: { value: string; className?: string }) {
 
 export function TimerPanel() {
   const timer = useTimer();
+  const focusMode = useFocusMode();
+  const immersive = focusMode.immersive;
   const state = useStore((s) => s.timer);
   const allTasks = useStore((s) => s.tasks);
   const tasks = allTasks.filter((t) => !t.done);
@@ -70,6 +72,7 @@ export function TimerPanel() {
   const task = useStore((s) => s.tasks.find((t) => t.id === s.timer.taskId) ?? null);
   const urgent = timer.remainingMs < 60_000 && timer.remainingMs > 0 && timer.running;
   const nearEnd = timer.remainingMs <= timer.durationMs * 0.15;
+  const completed = Boolean(timer.justFinished);
 
   const deadlineInfo = useMemo(() => {
     if (!task?.deadline) return null;
@@ -83,28 +86,76 @@ export function TimerPanel() {
 
   return (
     <div className="relative">
-      <div className="pointer-events-none absolute inset-x-0 -top-10 h-72 glow" />
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-0 -top-10 h-72 glow transition-opacity duration-700",
+          immersive ? "opacity-0" : "opacity-100",
+        )}
+      />
 
-      <div className="relative mx-auto max-w-3xl text-center">
-        <p className="label-xs">
+      <div
+        className={cn(
+          "relative mx-auto max-w-3xl text-center transition-all duration-700 ease-out",
+          immersive && "max-w-4xl",
+        )}
+      >
+        <p
+          className={cn(
+            "label-xs transition-all duration-500",
+            immersive && "pointer-events-none h-0 -translate-y-1 overflow-hidden opacity-0",
+          )}
+        >
           {state.kind === "focus" ? "Focus session" : "Break"} · {state.sessionIndex}/{state.totalSessions}
         </p>
-        <p className="mt-3 text-lg text-muted-foreground sm:text-xl">{quoteAt(quoteIndex)}</p>
+        <p
+          className={cn(
+            "mt-3 text-lg text-muted-foreground transition-all duration-700 sm:text-xl",
+            immersive && "text-xl text-foreground/70 sm:text-2xl",
+          )}
+        >
+          {quoteAt(quoteIndex)}
+        </p>
 
-        <div className="relative mx-auto mt-8 aspect-square w-full max-w-[22rem] sm:max-w-[26rem]">
-          <Ring progress={timer.progress} urgent={urgent} />
+        <div
+          className={cn(
+            "relative mx-auto aspect-square w-full transition-all duration-700 ease-out",
+            immersive ? "mt-10 max-w-[26rem] sm:max-w-[32rem]" : "mt-8 max-w-[22rem] sm:max-w-[26rem]",
+            timer.running && "session-in",
+          )}
+        >
+          <div
+            className={cn(
+              "pointer-events-none absolute inset-6 rounded-full focus-halo transition-opacity duration-700",
+              timer.running ? "opacity-100" : "opacity-0",
+            )}
+          />
+          {completed && (
+            <div className="complete-ripple pointer-events-none absolute inset-2 rounded-full border-2 border-primary/60" />
+          )}
+          <div className={cn("absolute inset-0", timer.running && "breathe")}>
+            <Ring progress={timer.progress} urgent={urgent} />
+          </div>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <div
               className={cn(
-                "font-mono font-semibold tabular-nums leading-none",
-                "text-[clamp(3.2rem,17vw,6.5rem)]",
+                "font-mono font-semibold tabular-nums leading-none transition-[font-size,color] duration-700",
+                immersive ? "text-[clamp(3.8rem,19vw,7.5rem)]" : "text-[clamp(3.2rem,17vw,6.5rem)]",
                 urgent && "text-destructive urgent-pulse",
                 state.intensity === "hard" && !urgent && "tracking-tight",
               )}
             >
-              {formatMs(timer.remainingMs)}
+              <Digits value={formatMs(timer.remainingMs)} />
             </div>
-            {task && <div className="mt-4 max-w-[70%] truncate text-sm text-muted-foreground">{task.title}</div>}
+            {task && (
+              <div
+                className={cn(
+                  "mt-4 max-w-[70%] truncate transition-all duration-500",
+                  immersive ? "text-base text-foreground/80" : "text-sm text-muted-foreground",
+                )}
+              >
+                {task.title}
+              </div>
+            )}
             {nearEnd && timer.running && (
               <div className="mt-2 text-xs font-semibold uppercase tracking-widest text-warning">
                 Final stretch
@@ -131,10 +182,28 @@ export function TimerPanel() {
               <Square className="h-4 w-4" /> Stop
             </Button>
           )}
+          {timer.running && timer.kind === "focus" && (
+            <Button
+              size="lg"
+              variant="ghost"
+              className="h-12 gap-2 text-muted-foreground"
+              onClick={immersive ? focusMode.exit : focusMode.enter}
+            >
+              <Minimize2 className="h-4 w-4" /> {immersive ? "Show panels" : "Focus mode"}
+            </Button>
+          )}
         </div>
       </div>
 
-      <div className="mx-auto mt-10 grid max-w-5xl gap-4 lg:grid-cols-3">
+      <div
+        className={cn(
+          "mx-auto grid max-w-5xl gap-4 transition-all duration-700 ease-out lg:grid-cols-3",
+          immersive
+            ? "pointer-events-none mt-0 max-h-0 -translate-y-3 overflow-hidden opacity-0"
+            : "mt-10 max-h-[400rem] translate-y-0 opacity-100",
+        )}
+      >
+
         <section className="panel p-5 lg:col-span-2">
           <p className="label-xs">Focus mode</p>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
