@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pause, Play, RotateCcw, Square } from "lucide-react";
+import { Minimize2, Pause, Play, RotateCcw, Square } from "lucide-react";
 import { PRESETS, setScratch, setTimer, useStore } from "@/lib/store";
 import { formatMs, useTimer } from "@/lib/timer";
+import { useFocusMode } from "@/lib/focus-mode";
 import { quoteAt } from "@/lib/quotes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,23 @@ function Ring({ progress, urgent }: { progress: number; urgent: boolean }) {
     </svg>
   );
 }
+
+/** Renders the clock with a soft per-digit transition when a character changes. */
+function Digits({ value, className }: { value: string; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-baseline", className)}>
+      {value.split("").map((ch, i) => (
+        <span
+          key={`${i}-${ch}`}
+          className={cn("digit-in inline-block", ch === ":" ? "w-[0.42em] text-center opacity-60" : "w-[0.62em] text-center")}
+        >
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 
 export function TimerPanel() {
   const timer = useTimer();
