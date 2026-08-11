@@ -3,6 +3,7 @@ import { BarChart3, CheckSquare, Repeat, Settings as SettingsIcon, StickyNote, T
 import { useEffect, useState, type ReactNode } from "react";
 import { ACCENTS, hydrate, setName, useStore } from "@/lib/store";
 import { TimerProvider } from "@/lib/timer";
+import { FocusModeProvider, useFocusMode } from "@/lib/focus-mode";
 import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
 import { Button } from "@/components/ui/button";
@@ -139,19 +140,35 @@ function BottomNav() {
   );
 }
 
+function ShellBody({ children }: { children: ReactNode }) {
+  const { immersive } = useFocusMode();
+  const dim = "transition-all duration-700 ease-out";
+  return (
+    <div className="flex min-h-screen w-full">
+      <div className={cn(dim, immersive && "opacity-30 hover:opacity-100")}>
+        <SideNav />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className={cn(dim, immersive && "opacity-25 hover:opacity-100")}>
+          <HeaderBar />
+        </div>
+        <main className="min-w-0 flex-1 px-4 pb-24 pt-6 sm:px-6 lg:pb-10">{children}</main>
+      </div>
+      <div className={cn(dim, immersive && "opacity-30 hover:opacity-100")}>
+        <BottomNav />
+      </div>
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <TimerProvider>
       <ThemeSync />
       <NameGate>
-        <div className="flex min-h-screen w-full">
-          <SideNav />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <HeaderBar />
-            <main className="min-w-0 flex-1 px-4 pb-24 pt-6 sm:px-6 lg:pb-10">{children}</main>
-          </div>
-          <BottomNav />
-        </div>
+        <FocusModeProvider>
+          <ShellBody>{children}</ShellBody>
+        </FocusModeProvider>
       </NameGate>
     </TimerProvider>
   );
