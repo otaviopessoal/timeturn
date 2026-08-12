@@ -108,6 +108,7 @@ export type AppState = {
   tasks: Task[];
   notes: Note[];
   habits: Habit[];
+  interests: Interest[];
   sessions: Session[];
   scratch: string;
   timer: TimerState;
