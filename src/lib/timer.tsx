@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { addSession, getState, setTimer, uid, useStore } from "./store";
+import { addSession, addTaskTime, getState, markInterestUsed, setTimer, uid, useStore } from "./store";
 import { playAlert } from "./sound";
 
 type TimerApi = {
@@ -20,9 +20,15 @@ type TimerApi = {
     breakMin?: number;
     totalSessions?: number;
     taskId?: string | null;
+    interestId?: string | null;
     intensity?: "normal" | "focus" | "hard";
   }) => void;
-  startFocus: (opts?: { focusMin?: number; taskId?: string | null; presetId?: string }) => void;
+  startFocus: (opts?: {
+    focusMin?: number;
+    taskId?: string | null;
+    interestId?: string | null;
+    presetId?: string;
+  }) => void;
 };
 
 const Ctx = createContext<TimerApi | null>(null);
@@ -48,18 +54,26 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     const s = getState();
     const t = s.timer;
     const task = s.tasks.find((x) => x.id === t.taskId);
+    const interest = s.interests.find((x) => x.id === t.interestId);
+    const minutes = Math.round(t.durationMs / 60000);
     addSession({
       id: uid(),
       startedAt: t.startedRealAt ?? Date.now() - t.durationMs,
       endedAt: Date.now(),
-      plannedMin: Math.round(t.durationMs / 60000),
-      actualMin: Math.round(t.durationMs / 60000),
+      plannedMin: minutes,
+      actualMin: minutes,
       taskId: t.taskId,
-      taskTitle: task?.title ?? "Untitled focus",
+      taskTitle: task?.title ?? interest?.name ?? "Untitled focus",
+      interestId: t.interestId,
+      interestName: interest?.name ?? null,
       status: "completed",
       mode: t.presetId,
       kind: t.kind,
     });
+    if (t.kind === "focus") {
+      if (t.taskId) addTaskTime(t.taskId, minutes);
+      if (t.interestId) markInterestUsed(t.interestId);
+    }
     if (s.settings.soundsEnabled) playAlert(s.settings.alertSound, s.settings.volume);
     setJustFinished({ kind: t.kind });
 
@@ -115,18 +129,24 @@ export function TimerProvider({ children }: { children: ReactNode }) {
     const elapsed = t.durationMs - computeRemaining(t, Date.now());
     if (t.kind === "focus" && elapsed > 30_000) {
       const task = s.tasks.find((x) => x.id === t.taskId);
+      const interest = s.interests.find((x) => x.id === t.interestId);
+      const actualMin = Math.max(1, Math.round(elapsed / 60000));
       addSession({
         id: uid(),
         startedAt: t.startedRealAt ?? Date.now() - elapsed,
         endedAt: Date.now(),
         plannedMin: Math.round(t.durationMs / 60000),
-        actualMin: Math.max(1, Math.round(elapsed / 60000)),
+        actualMin,
         taskId: t.taskId,
-        taskTitle: task?.title ?? "Untitled focus",
+        taskTitle: task?.title ?? interest?.name ?? "Untitled focus",
+        interestId: t.interestId,
+        interestName: interest?.name ?? null,
         status: "interrupted",
         mode: t.presetId,
         kind: "focus",
       });
+      if (t.taskId) addTaskTime(t.taskId, actualMin);
+      if (t.interestId) markInterestUsed(t.interestId);
     }
     setTimer({ running: false, startedAt: null, remainingMs: t.durationMs, startedRealAt: null });
   }, []);
@@ -155,6 +175,7 @@ export function TimerProvider({ children }: { children: ReactNode }) {
       focusMin,
       presetId: opts.presetId ?? t.presetId,
       taskId: opts.taskId ?? null,
+      interestId: opts.interestId ?? null,
       durationMs: focusMin * 60000,
       remainingMs: focusMin * 60000,
       running: true,
