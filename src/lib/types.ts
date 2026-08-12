@@ -61,6 +61,8 @@ export type Session = {
   actualMin: number;
   taskId: string | null;
   taskTitle: string;
+  interestId?: string | null;
+  interestName?: string | null;
   status: "completed" | "interrupted";
   mode: string;
   kind: "focus" | "break";
