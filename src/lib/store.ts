@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { AppState, Habit, Note, Session, Task, TimerState } from "./types";
+import type { AppState, Habit, Interest, Note, Session, Task, TimerState } from "./types";
 
 const KEY = "time-turn-v1";
 
@@ -40,6 +40,7 @@ export const defaultState = (): AppState => ({
   tasks: [],
   notes: [],
   habits: [],
+  interests: [],
   sessions: [],
   scratch: "",
   timer: {
@@ -54,10 +55,24 @@ export const defaultState = (): AppState => ({
     remainingMs: 25 * 60_000,
     running: false,
     taskId: null,
+    interestId: null,
     intensity: "normal",
     startedRealAt: null,
   },
 });
+
+/** Older task records lacked estimate units, full deadlines and tracked time. */
+function migrateTask(t: Task): Task {
+  const estimateMin = typeof t.estimateMin === "number" ? t.estimateMin : null;
+  return {
+    ...t,
+    estimateMin,
+    estimateValue: t.estimateValue ?? estimateMin,
+    estimateUnit: t.estimateUnit ?? "min",
+    deadlineAt: t.deadlineAt ?? null,
+    timeSpentMin: t.timeSpentMin ?? 0,
+  };
+}
 
 let state: AppState = defaultState();
 let hydrated = false;
@@ -79,6 +94,8 @@ export function hydrate() {
         ...parsed,
         settings: { ...defaultState().settings, ...(parsed.settings ?? {}) },
         timer: { ...defaultState().timer, ...(parsed.timer ?? {}) },
+        interests: Array.isArray(parsed.interests) ? parsed.interests : [],
+        tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map(migrateTask) : [],
       };
     }
   } catch {
@@ -173,6 +190,34 @@ export const updateNote = (id: string, patch: Partial<Note>) =>
 
 export const removeNote = (id: string) =>
   setState((s) => ({ ...s, notes: s.notes.filter((n) => n.id !== id) }));
+
+export const addInterest = (i: Omit<Interest, "id" | "createdAt" | "lastUsedAt">) =>
+  setState((s) => ({
+    ...s,
+    interests: [{ ...i, id: uid(), createdAt: Date.now(), lastUsedAt: null }, ...s.interests],
+  }));
+
+export const updateInterest = (id: string, patch: Partial<Interest>) =>
+  setState((s) => ({
+    ...s,
+    interests: s.interests.map((i) => (i.id === id ? { ...i, ...patch } : i)),
+  }));
+
+export const removeInterest = (id: string) =>
+  setState((s) => ({ ...s, interests: s.interests.filter((i) => i.id !== id) }));
+
+export const markInterestUsed = (id: string) =>
+  setState((s) => ({
+    ...s,
+    interests: s.interests.map((i) => (i.id === id ? { ...i, lastUsedAt: Date.now() } : i)),
+  }));
+
+/** Adds real tracked minutes to a task (from finished focus sessions). */
+export const addTaskTime = (id: string, minutes: number) =>
+  setState((s) => ({
+    ...s,
+    tasks: s.tasks.map((t) => (t.id === id ? { ...t, timeSpentMin: (t.timeSpentMin ?? 0) + minutes } : t)),
+  }));
 
 export const addHabit = (h: Omit<Habit, "id" | "createdAt" | "log">) =>
   setState((s) => ({ ...s, habits: [...s.habits, { ...h, id: uid(), createdAt: Date.now(), log: {} }] }));
