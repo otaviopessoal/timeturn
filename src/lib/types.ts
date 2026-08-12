@@ -1,15 +1,38 @@
 export type Priority = "low" | "medium" | "high";
 
+export type EstimateUnit = "min" | "hour" | "day";
+
 export type Task = {
   id: string;
   title: string;
   priority: Priority;
-  estimateMin: number;
-  deadline: string | null; // "HH:MM"
+  /** Estimated time normalised to minutes. null = user didn't estimate. */
+  estimateMin: number | null;
+  estimateValue: number | null;
+  estimateUnit: EstimateUnit;
+  /** Legacy time-only deadline ("HH:MM") kept for older data. */
+  deadline: string | null;
+  /** Full deadline timestamp (date + time). */
+  deadlineAt: number | null;
   goal: string;
   done: boolean;
   createdAt: number;
   completedAt: number | null;
+  /** Real time tracked through focus sessions. */
+  timeSpentMin: number;
+};
+
+export type InterestCategory = "Learn" | "Watch" | "Practice" | "Study" | "Personal";
+
+export type Interest = {
+  id: string;
+  name: string;
+  category: InterestCategory;
+  description: string;
+  defaultMin: number;
+  priority: Priority;
+  createdAt: number;
+  lastUsedAt: number | null;
 };
 
 export type Note = {
@@ -38,6 +61,8 @@ export type Session = {
   actualMin: number;
   taskId: string | null;
   taskTitle: string;
+  interestId?: string | null;
+  interestName?: string | null;
   status: "completed" | "interrupted";
   mode: string;
   kind: "focus" | "break";
@@ -55,6 +80,7 @@ export type TimerState = {
   remainingMs: number; // remaining when paused / not running
   running: boolean;
   taskId: string | null;
+  interestId: string | null;
   intensity: "normal" | "focus" | "hard";
   startedRealAt: number | null; // when the whole session began
 };
@@ -82,6 +108,7 @@ export type AppState = {
   tasks: Task[];
   notes: Note[];
   habits: Habit[];
+  interests: Interest[];
   sessions: Session[];
   scratch: string;
   timer: TimerState;
