@@ -80,6 +80,7 @@ export type TimerState = {
   remainingMs: number; // remaining when paused / not running
   running: boolean;
   taskId: string | null;
+  interestId: string | null;
   intensity: "normal" | "focus" | "hard";
   startedRealAt: number | null; // when the whole session began
 };
