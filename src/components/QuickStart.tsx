@@ -61,7 +61,7 @@ export function QuickStart() {
                 )}
               >
                 <span className="block truncate">{t.title}</span>
-                <span className="text-xs text-muted-foreground">{t.estimateMin} min · {t.priority}</span>
+                <span className="text-xs text-muted-foreground">{t.estimateMin ? `${t.estimateMin} min · ` : ""}{t.priority}</span>
               </button>
             ))}
           </div>
