@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, CheckSquare, Repeat, Settings as SettingsIcon, StickyNote, Timer } from "lucide-react";
+import { BarChart3, CheckSquare, Compass, Repeat, Settings as SettingsIcon, StickyNote, Timer } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ACCENTS, hydrate, setName, useStore } from "@/lib/store";
 import { TimerProvider } from "@/lib/timer";
@@ -13,6 +13,7 @@ export const NAV = [
   { to: "/", label: "Focus", icon: Timer },
   { to: "/tasks", label: "Tasks", icon: CheckSquare },
   { to: "/habits", label: "Habits", icon: Repeat },
+  { to: "/interests", label: "Interests", icon: Compass },
   { to: "/notes", label: "Notes", icon: StickyNote },
   { to: "/statistics", label: "Statistics", icon: BarChart3 },
   { to: "/settings", label: "Settings", icon: SettingsIcon },
@@ -119,7 +120,7 @@ function SideNav() {
 function BottomNav() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-6 border-t border-border bg-sidebar/95 backdrop-blur lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t sm:grid-cols-7 border-border bg-sidebar/95 backdrop-blur lg:hidden">
       {NAV.map((item) => {
         const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
         return (

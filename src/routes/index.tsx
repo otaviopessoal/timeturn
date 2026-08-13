@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { TimerPanel } from "@/components/TimerPanel";
 import { SoundPlayer } from "@/components/SoundPlayer";
 import { SessionHistory } from "@/components/SessionHistory";
+import { ProcrastinationNudge } from "@/components/ProcrastinationNudge";
 import { useStore } from "@/lib/store";
 import { useTimer } from "@/lib/timer";
 import { useFocusMode } from "@/lib/focus-mode";
@@ -81,6 +82,15 @@ function FocusPage() {
       </div>
 
       <TimerPanel />
+
+      <div
+        className={cn(
+          "transition-all duration-700 ease-out",
+          immersive && "pointer-events-none max-h-0 -translate-y-3 overflow-hidden opacity-0",
+        )}
+      >
+        <ProcrastinationNudge />
+      </div>
 
       <div
         className={cn(
