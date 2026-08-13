@@ -53,6 +53,28 @@ function Digits({ value, className }: { value: string; className?: string }) {
 }
 
 
+/** Elegant wall clock + date, shown while the interface is in immersive mode. */
+function NowClock() {
+  const hour12 = useStore((s) => s.settings.hour12);
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const i = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(i);
+  }, []);
+
+  return (
+    <div className="fade-up text-center">
+      <div className="font-mono text-2xl font-medium tabular-nums text-foreground/70 sm:text-3xl">
+        {now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12 })}
+      </div>
+      <div className="mt-1 text-sm text-muted-foreground">
+        {now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+      </div>
+    </div>
+  );
+}
+
 export function TimerPanel() {
   const timer = useTimer();
   const focusMode = useFocusMode();
@@ -70,11 +92,23 @@ export function TimerPanel() {
   }, []);
 
   const task = useStore((s) => s.tasks.find((t) => t.id === s.timer.taskId) ?? null);
+  const interest = useStore((s) => s.interests.find((i) => i.id === s.timer.interestId) ?? null);
+  const currentLabel = task?.title ?? interest?.name ?? null;
   const urgent = timer.remainingMs < 60_000 && timer.remainingMs > 0 && timer.running;
   const nearEnd = timer.remainingMs <= timer.durationMs * 0.15;
   const completed = Boolean(timer.justFinished);
 
   const deadlineInfo = useMemo(() => {
+    if (task?.deadlineAt != null) {
+      return {
+        ms: task.deadlineAt - Date.now(),
+        label: new Date(task.deadlineAt).toLocaleString(undefined, {
+          weekday: "long",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      };
+    }
     if (!task?.deadline) return null;
     const [h, m] = task.deadline.split(":").map(Number);
     const d = new Date();
@@ -82,7 +116,7 @@ export function TimerPanel() {
     let ms = d.getTime() - Date.now();
     if (ms < -12 * 3600_000) ms += 86400000;
     return { ms, label: task.deadline };
-  }, [task?.deadline, timer.remainingMs]);
+  }, [task?.deadline, task?.deadlineAt, timer.remainingMs]);
 
   return (
     <div className="relative">
@@ -146,14 +180,14 @@ export function TimerPanel() {
             >
               <Digits value={formatMs(timer.remainingMs)} />
             </div>
-            {task && (
+            {currentLabel && (
               <div
                 className={cn(
                   "mt-4 max-w-[70%] truncate transition-all duration-500",
                   immersive ? "text-base text-foreground/80" : "text-sm text-muted-foreground",
                 )}
               >
-                {task.title}
+                {interest && !task ? `Interest · ${currentLabel}` : currentLabel}
               </div>
             )}
             {nearEnd && timer.running && (
@@ -162,6 +196,15 @@ export function TimerPanel() {
               </div>
             )}
           </div>
+        </div>
+
+        <div
+          className={cn(
+            "overflow-hidden transition-all duration-700 ease-out",
+            immersive ? "mt-8 max-h-24 opacity-100" : "mt-0 max-h-0 opacity-0",
+          )}
+        >
+          <NowClock />
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -320,8 +363,15 @@ export function TimerPanel() {
             <section className="panel p-5">
               <p className="label-xs">Pressure</p>
               <p className="mt-2 font-display text-lg font-semibold">
-                YOU HAVE {task.estimateMin} MINUTES.
+                {task.estimateMin
+                  ? `YOU HAVE ${task.estimateMin} MINUTES.`
+                  : "NO ESTIMATE. JUST START."}
               </p>
+              {task.timeSpentMin > 0 && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Time spent so far: {Math.floor(task.timeSpentMin / 60)}h {task.timeSpentMin % 60}m
+                </p>
+              )}
               {task.goal && <p className="mt-1 text-sm text-muted-foreground">Goal: {task.goal}</p>}
               {deadlineInfo && (
                 <div className="mt-4">
@@ -343,7 +393,10 @@ export function TimerPanel() {
                         deadlineInfo.ms < 15 * 60000 ? "bg-destructive" : "bg-primary",
                       )}
                       style={{
-                        width: `${Math.max(0, Math.min(100, (deadlineInfo.ms / (task.estimateMin * 60000)) * 100))}%`,
+                        width: `${Math.max(
+                          0,
+                          Math.min(100, (deadlineInfo.ms / ((task.estimateMin ?? 60) * 60000)) * 100),
+                        )}%`,
                       }}
                     />
                   </div>
