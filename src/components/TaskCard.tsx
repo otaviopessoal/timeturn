@@ -1,4 +1,4 @@
-import { Clock, Flag, Play, Trash2 } from "lucide-react";
+import { CalendarClock, CheckCircle2, Clock, Flag, Hourglass, Play, Trash2 } from "lucide-react";
 import type { Task } from "@/lib/types";
 import { removeTask, toggleTask } from "@/lib/store";
 import { useTimer } from "@/lib/timer";
@@ -11,8 +11,31 @@ const PRIORITY_STYLES: Record<Task["priority"], string> = {
   low: "border-border text-muted-foreground",
 };
 
+const fmtDateTime = (ts: number) =>
+  new Date(ts).toLocaleString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+export function estimateLabel(task: Task) {
+  if (task.estimateValue == null || !task.estimateMin) return null;
+  const unit = task.estimateUnit === "min" ? "min" : task.estimateUnit === "hour" ? "h" : "d";
+  return `${task.estimateValue}${unit === "min" ? " min" : unit}`;
+}
+
+const fmtSpent = (min: number) => {
+  const h = Math.floor(min / 60);
+  const m = Math.round(min % 60);
+  return h ? `${h}h ${m}m` : `${m}m`;
+};
+
 export function TaskCard({ task }: { task: Task }) {
   const timer = useTimer();
+  const overdue = task.deadlineAt != null && !task.done && task.deadlineAt < Date.now();
+  const est = estimateLabel(task);
 
   return (
     <article
@@ -39,11 +62,32 @@ export function TaskCard({ task }: { task: Task }) {
             <Flag className="mr-1 inline h-3 w-3" />
             {task.priority}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {task.estimateMin} min
-          </span>
-          {task.deadline && <span>Deadline {task.deadline}</span>}
+          {est && (
+            <span className="inline-flex items-center gap-1">
+              <Hourglass className="h-3 w-3" /> Estimated {est}
+            </span>
+          )}
+          {task.deadlineAt != null ? (
+            <span className={cn("inline-flex items-center gap-1", overdue && "text-destructive")}>
+              <CalendarClock className="h-3 w-3" /> Deadline {fmtDateTime(task.deadlineAt)}
+            </span>
+          ) : (
+            task.deadline && (
+              <span className="inline-flex items-center gap-1">
+                <CalendarClock className="h-3 w-3" /> Deadline {task.deadline}
+              </span>
+            )
+          )}
+          {task.timeSpentMin > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3 w-3" /> Spent {fmtSpent(task.timeSpentMin)}
+            </span>
+          )}
+          {task.done && task.completedAt && (
+            <span className="inline-flex items-center gap-1 text-success">
+              <CheckCircle2 className="h-3 w-3" /> Completed {fmtDateTime(task.completedAt)}
+            </span>
+          )}
           {task.goal && <span className="truncate">Goal: {task.goal}</span>}
         </div>
       </div>
@@ -53,7 +97,9 @@ export function TaskCard({ task }: { task: Task }) {
           <Button
             size="sm"
             className="gap-1.5 font-semibold"
-            onClick={() => timer.startFocus({ focusMin: task.estimateMin, taskId: task.id })}
+            onClick={() =>
+              timer.startFocus({ focusMin: Math.min(task.estimateMin ?? 25, 180), taskId: task.id })
+            }
           >
             <Play className="h-3.5 w-3.5" /> Start Focus
           </Button>
