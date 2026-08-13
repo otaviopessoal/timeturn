@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as HabitsRouteImport } from './routes/habits'
+import { Route as InterestsRouteImport } from './routes/interests'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatisticsRouteImport } from './routes/statistics'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const HabitsRoute = HabitsRouteImport.update({
   id: '/habits',
   path: '/habits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InterestsRoute = InterestsRouteImport.update({
+  id: '/interests',
+  path: '/interests',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotesRoute = NotesRouteImport.update({
@@ -50,6 +56,7 @@ const TasksRoute = TasksRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/habits': typeof HabitsRoute
+  '/interests': typeof InterestsRoute
   '/notes': typeof NotesRoute
   '/settings': typeof SettingsRoute
   '/statistics': typeof StatisticsRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/habits': typeof HabitsRoute
+  '/interests': typeof InterestsRoute
   '/notes': typeof NotesRoute
   '/settings': typeof SettingsRoute
   '/statistics': typeof StatisticsRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/habits': typeof HabitsRoute
+  '/interests': typeof InterestsRoute
   '/notes': typeof NotesRoute
   '/settings': typeof SettingsRoute
   '/statistics': typeof StatisticsRoute
@@ -74,13 +83,28 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/habits' | '/notes' | '/settings' | '/statistics' | '/tasks'
+  fullPaths:
+    | '/'
+    | '/habits'
+    | '/interests'
+    | '/notes'
+    | '/settings'
+    | '/statistics'
+    | '/tasks'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/habits' | '/notes' | '/settings' | '/statistics' | '/tasks'
+  to:
+    | '/'
+    | '/habits'
+    | '/interests'
+    | '/notes'
+    | '/settings'
+    | '/statistics'
+    | '/tasks'
   id:
     | '__root__'
     | '/'
     | '/habits'
+    | '/interests'
     | '/notes'
     | '/settings'
     | '/statistics'
@@ -90,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HabitsRoute: typeof HabitsRoute
+  InterestsRoute: typeof InterestsRoute
   NotesRoute: typeof NotesRoute
   SettingsRoute: typeof SettingsRoute
   StatisticsRoute: typeof StatisticsRoute
@@ -110,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/habits'
       fullPath: '/habits'
       preLoaderRoute: typeof HabitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/interests': {
+      id: '/interests'
+      path: '/interests'
+      fullPath: '/interests'
+      preLoaderRoute: typeof InterestsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notes': {
@@ -146,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HabitsRoute: HabitsRoute,
+  InterestsRoute: InterestsRoute,
   NotesRoute: NotesRoute,
   SettingsRoute: SettingsRoute,
   StatisticsRoute: StatisticsRoute,
