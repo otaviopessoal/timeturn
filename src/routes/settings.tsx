@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
+import { BACKGROUNDS } from "@/lib/backgrounds";
+import { useLang, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -49,6 +51,8 @@ function SettingsPage() {
   const timer = useTimer();
   const fileRef = useRef<HTMLInputElement>(null);
   const [name, setNameValue] = useState(state.userName ?? "");
+  const t = useT();
+  const lang = useLang();
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -171,6 +175,45 @@ function SettingsPage() {
                 />
               );
             })}
+          </div>
+        </Row>
+        <Row label={t("background")} hint={t("backgroundHint")}>
+          <div className="flex flex-wrap justify-end gap-2">
+            {BACKGROUNDS.map((b) => (
+              <button
+                key={b.id}
+                onClick={() => updateSettings({ background: b.id })}
+                title={b.label[lang]}
+                className={cn(
+                  "h-10 w-16 overflow-hidden rounded-md border-2 bg-surface transition-transform hover:scale-105",
+                  settings.background === b.id ? "border-primary" : "border-border",
+                )}
+              >
+                {b.src ? (
+                  <img src={b.src} alt={b.label[lang]} loading="lazy" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="grid h-full w-full place-items-center text-[10px] text-muted-foreground">
+                    {b.label[lang]}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </Row>
+        <Row label={t("language")}>
+          <div className="flex gap-2">
+            {(["en", "pt"] as const).map((l) => (
+              <button
+                key={l}
+                onClick={() => updateSettings({ language: l })}
+                className={cn(
+                  "rounded-full border px-3 py-1.5 text-xs uppercase transition-colors",
+                  settings.language === l ? "border-primary bg-primary/10" : "border-border hover:bg-accent",
+                )}
+              >
+                {l === "en" ? "English" : "Português"}
+              </button>
+            ))}
           </div>
         </Row>
       </Section>

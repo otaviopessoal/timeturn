@@ -25,7 +25,7 @@ export function HeaderBar() {
   const initials = (userName ?? "?").trim().slice(0, 1).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background/85 px-4 py-3 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background/55 px-4 py-3 backdrop-blur-xl sm:px-6">
       <div className="flex min-w-0 items-center gap-4">
         <div className="min-w-0">
           <div className="font-mono text-xl font-semibold tabular-nums sm:text-2xl">

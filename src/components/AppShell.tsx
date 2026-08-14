@@ -6,6 +6,7 @@ import { TimerProvider } from "@/lib/timer";
 import { FocusModeProvider, useFocusMode } from "@/lib/focus-mode";
 import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
+import { AmbientBackground } from "./AmbientBackground";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -82,7 +83,7 @@ function NameGate({ children }: { children: ReactNode }) {
 function SideNav() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   return (
-    <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-6 lg:flex">
+    <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar/70 backdrop-blur-xl px-3 py-6 lg:flex">
       <div className="px-3">
         <div className="font-display text-lg font-bold tracking-[0.18em]">TIME TURN</div>
         <div className="mt-1 text-xs text-muted-foreground">For Procrastinators.</div>
@@ -120,7 +121,7 @@ function SideNav() {
 function BottomNav() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t sm:grid-cols-7 border-border bg-sidebar/95 backdrop-blur lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t sm:grid-cols-7 border-border bg-sidebar/80 backdrop-blur-xl lg:hidden">
       {NAV.map((item) => {
         const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
         return (
@@ -146,6 +147,7 @@ function ShellBody({ children }: { children: ReactNode }) {
   const dim = "transition-all duration-700 ease-out";
   return (
     <div className="flex min-h-screen w-full">
+      <AmbientBackground />
       <div className={cn(dim, immersive && "opacity-30 hover:opacity-100")}>
         <SideNav />
       </div>

@@ -99,6 +99,9 @@ export type Settings = {
   notifyBreak: boolean;
   notifyDeadline: boolean;
   musicUrl: string;
+  /** Ambient background scene id (see lib/backgrounds). */
+  background: string;
+  language: "en" | "pt";
 };
 
 export type AppState = {
