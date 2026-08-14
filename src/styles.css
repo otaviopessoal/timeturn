@@ -317,3 +317,20 @@
   }
 }
 
+
+@keyframes tt-clock-enter {
+  0% {
+    opacity: 0;
+    transform: scale(1.03);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@utility clock-enter {
+  animation: tt-clock-enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
