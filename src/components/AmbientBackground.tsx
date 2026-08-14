@@ -45,8 +45,7 @@ export function AmbientBackground() {
       <div
         className={cn(
           "absolute inset-0 transition-opacity duration-[1400ms]",
-          "bg-[radial-gradient(120%_80%_at_50%_0%,transparent_0%,color-mix(in_oklab,var(--background)_55%,transparent)_45%,var(--background)_100%)]",
-          immersive ? "opacity-100" : "opacity-80",
+          "bg-gradient-to-b from-background/45 via-background/20 to-background/80",
         )}
       />
       <div className="absolute inset-0 bg-background/20" />
