@@ -36,6 +36,8 @@ export const defaultState = (): AppState => ({
     notifyBreak: true,
     notifyDeadline: true,
     musicUrl: "",
+    background: "mountains",
+    language: "en",
   },
   tasks: [],
   notes: [],
