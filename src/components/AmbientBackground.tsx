@@ -36,20 +36,20 @@ export function AmbientBackground() {
           "h-full w-full object-cover transition-all duration-[1400ms] ease-out will-change-transform",
           mounted ? "opacity-100" : "opacity-0",
           immersive
-            ? "scale-[1.06] opacity-[0.30] blur-[2px] saturate-[0.8]"
+            ? "scale-[1.06] opacity-[0.38] blur-[2px] saturate-[0.8]"
             : onBreak
-              ? "scale-[1.02] opacity-[0.5] saturate-[1.05]"
-              : "scale-100 opacity-[0.42]",
+              ? "scale-[1.02] opacity-[0.62] saturate-[1.05]"
+              : "scale-100 opacity-[0.65]",
         )}
       />
       <div
         className={cn(
           "absolute inset-0 transition-opacity duration-[1400ms]",
-          "bg-[radial-gradient(120%_80%_at_50%_0%,transparent_0%,color-mix(in_oklab,var(--background)_70%,transparent)_45%,var(--background)_100%)]",
-          immersive ? "opacity-100" : "opacity-90",
+          "bg-[radial-gradient(120%_80%_at_50%_0%,transparent_0%,color-mix(in_oklab,var(--background)_55%,transparent)_45%,var(--background)_100%)]",
+          immersive ? "opacity-100" : "opacity-80",
         )}
       />
-      <div className="absolute inset-0 bg-background/35" />
+      <div className="absolute inset-0 bg-background/20" />
     </div>
   );
 }
