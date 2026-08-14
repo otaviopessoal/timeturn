@@ -6,6 +6,7 @@ import { TimerProvider } from "@/lib/timer";
 import { FocusModeProvider, useFocusMode } from "@/lib/focus-mode";
 import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
+import { AmbientBackground } from "./AmbientBackground";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -146,6 +147,7 @@ function ShellBody({ children }: { children: ReactNode }) {
   const dim = "transition-all duration-700 ease-out";
   return (
     <div className="flex min-h-screen w-full">
+      <AmbientBackground />
       <div className={cn(dim, immersive && "opacity-30 hover:opacity-100")}>
         <SideNav />
       </div>
