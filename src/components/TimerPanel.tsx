@@ -4,6 +4,7 @@ import { PRESETS, setScratch, setTimer, useStore } from "@/lib/store";
 import { formatMs, useTimer } from "@/lib/timer";
 import { useFocusMode } from "@/lib/focus-mode";
 import { quoteAt } from "@/lib/quotes";
+import { useLang, useT, localeFor } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -56,6 +57,7 @@ function Digits({ value, className }: { value: string; className?: string }) {
 /** Elegant wall clock + date, shown while the interface is in immersive mode. */
 function NowClock() {
   const hour12 = useStore((s) => s.settings.hour12);
+  const locale = localeFor(useLang());
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -66,10 +68,10 @@ function NowClock() {
   return (
     <div className="fade-up text-center">
       <div className="font-mono text-2xl font-medium tabular-nums text-foreground/70 sm:text-3xl">
-        {now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12 })}
+        {now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hour12 })}
       </div>
       <div className="mt-1 text-sm text-muted-foreground">
-        {now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+        {now.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}
       </div>
     </div>
   );
@@ -77,6 +79,7 @@ function NowClock() {
 
 export function TimerPanel() {
   const timer = useTimer();
+  const t = useT();
   const focusMode = useFocusMode();
   const immersive = focusMode.immersive;
   const state = useStore((s) => s.timer);
@@ -139,7 +142,7 @@ export function TimerPanel() {
             immersive && "pointer-events-none h-0 -translate-y-1 overflow-hidden opacity-0",
           )}
         >
-          {state.kind === "focus" ? "Focus session" : "Break"} · {state.sessionIndex}/{state.totalSessions}
+          {state.kind === "focus" ? t("focusSession") : t("breakLabel")} · {state.sessionIndex}/{state.totalSessions}
         </p>
         <p
           className={cn(
@@ -192,7 +195,7 @@ export function TimerPanel() {
             )}
             {nearEnd && timer.running && (
               <div className="mt-2 text-xs font-semibold uppercase tracking-widest text-warning">
-                Final stretch
+                {t("finalStretch")}
               </div>
             )}
           </div>
@@ -210,19 +213,19 @@ export function TimerPanel() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {timer.running ? (
             <Button size="lg" className="h-12 min-w-32 gap-2 text-base font-semibold" onClick={timer.pause}>
-              <Pause className="h-5 w-5" /> Pause
+              <Pause className="h-5 w-5" /> {t("pause")}
             </Button>
           ) : (
             <Button size="lg" className="h-12 min-w-32 gap-2 text-base font-semibold" onClick={timer.start}>
-              <Play className="h-5 w-5" /> Start
+              <Play className="h-5 w-5" /> {t("start")}
             </Button>
           )}
           <Button size="lg" variant="secondary" className="h-12 gap-2" onClick={timer.reset}>
-            <RotateCcw className="h-4 w-4" /> Reset
+            <RotateCcw className="h-4 w-4" /> {t("reset")}
           </Button>
           {timer.running && (
             <Button size="lg" variant="ghost" className="h-12 gap-2" onClick={timer.stopAndLog}>
-              <Square className="h-4 w-4" /> Stop
+              <Square className="h-4 w-4" /> {t("stop")}
             </Button>
           )}
           {timer.running && timer.kind === "focus" && (
@@ -232,7 +235,7 @@ export function TimerPanel() {
               className="h-12 gap-2 text-muted-foreground"
               onClick={immersive ? focusMode.exit : focusMode.enter}
             >
-              <Minimize2 className="h-4 w-4" /> {immersive ? "Show panels" : "Focus mode"}
+              <Minimize2 className="h-4 w-4" /> {immersive ? t("showPanels") : t("focusMode")}
             </Button>
           )}
         </div>
