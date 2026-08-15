@@ -334,3 +334,25 @@
 @utility clock-enter {
   animation: tt-clock-enter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+@keyframes tt-ambient-drift {
+  0% {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+}
+
+@utility ambient-drift {
+  animation: tt-ambient-drift 42s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-drift {
+    animation: none !important;
+  }
+}

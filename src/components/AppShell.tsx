@@ -4,21 +4,24 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ACCENTS, hydrate, setName, useStore } from "@/lib/store";
 import { TimerProvider } from "@/lib/timer";
 import { FocusModeProvider, useFocusMode } from "@/lib/focus-mode";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
 import { AmbientBackground } from "./AmbientBackground";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+
 export const NAV = [
-  { to: "/", label: "Focus", icon: Timer },
-  { to: "/tasks", label: "Tasks", icon: CheckSquare },
-  { to: "/habits", label: "Habits", icon: Repeat },
-  { to: "/interests", label: "Interests", icon: Compass },
-  { to: "/notes", label: "Notes", icon: StickyNote },
-  { to: "/statistics", label: "Statistics", icon: BarChart3 },
-  { to: "/settings", label: "Settings", icon: SettingsIcon },
+  { to: "/", label: "Focus", key: "navFocus", icon: Timer },
+  { to: "/tasks", label: "Tasks", key: "navTasks", icon: CheckSquare },
+  { to: "/habits", label: "Habits", key: "navHabits", icon: Repeat },
+  { to: "/interests", label: "Interests", key: "navInterests", icon: Compass },
+  { to: "/notes", label: "Notes", key: "navNotes", icon: StickyNote },
+  { to: "/statistics", label: "Statistics", key: "navStatistics", icon: BarChart3 },
+  { to: "/settings", label: "Settings", key: "navSettings", icon: SettingsIcon },
 ] as const;
+
 
 function ThemeSync() {
   const settings = useStore((s) => s.settings);
@@ -36,6 +39,7 @@ function ThemeSync() {
 
 function NameGate({ children }: { children: ReactNode }) {
   const userName = useStore((s) => s.userName);
+  const t = useT();
   const [ready, setReady] = useState(false);
   const [value, setValue] = useState("");
 
@@ -58,19 +62,17 @@ function NameGate({ children }: { children: ReactNode }) {
           }}
         >
           <p className="label-xs">Time Turn</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">What&apos;s your name?</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Don&apos;t wait for pressure. Create it. Everything stays on this device.
-          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("yourName")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t("nameHint")}</p>
           <Input
             autoFocus
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Your name"
+            placeholder={t("namePlaceholder")}
             className="mt-6 h-12 text-base"
           />
           <Button type="submit" className="mt-4 h-12 w-full text-base font-semibold" disabled={!value.trim()}>
-            Enter TIME TURN
+            {t("enterApp")}
           </Button>
         </form>
       </div>
@@ -80,13 +82,15 @@ function NameGate({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+
 function SideNav() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const t = useT();
   return (
-    <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar/70 backdrop-blur-xl px-3 py-6 lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar/70 backdrop-blur-xl px-3 py-6 lg:flex">
       <div className="px-3">
         <div className="font-display text-lg font-bold tracking-[0.18em]">TIME TURN</div>
-        <div className="mt-1 text-xs text-muted-foreground">For Procrastinators.</div>
+        <div className="mt-1 text-xs text-muted-foreground">{t("forProcrastinators")}</div>
       </div>
       <nav className="mt-8 flex flex-col gap-1">
         {NAV.map((item) => {
@@ -103,16 +107,16 @@ function SideNav() {
               )}
             >
               <item.icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{item.label}</span>
+              <span className="truncate">{t(item.key)}</span>
               {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary" />}
             </Link>
           );
         })}
       </nav>
       <div className="mt-auto px-3 text-[11px] leading-relaxed text-muted-foreground">
-        TIME IS THE PRESSURE.
+        {t("timeIsPressure")}
         <br />
-        Local-first · no account needed.
+        {t("localFirst")}
       </div>
     </aside>
   );
@@ -120,6 +124,7 @@ function SideNav() {
 
 function BottomNav() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const t = useT();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t sm:grid-cols-7 border-border bg-sidebar/80 backdrop-blur-xl lg:hidden">
       {NAV.map((item) => {
@@ -134,13 +139,14 @@ function BottomNav() {
             )}
           >
             <item.icon className="h-5 w-5" />
-            {item.label}
+            {t(item.key)}
           </Link>
         );
       })}
     </nav>
   );
 }
+
 
 function ShellBody({ children }: { children: ReactNode }) {
   const { immersive } = useFocusMode();
