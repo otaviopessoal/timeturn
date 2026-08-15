@@ -11,14 +11,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const NAV = [
-  { to: "/", label: "Focus", icon: Timer },
-  { to: "/tasks", label: "Tasks", icon: CheckSquare },
-  { to: "/habits", label: "Habits", icon: Repeat },
-  { to: "/interests", label: "Interests", icon: Compass },
-  { to: "/notes", label: "Notes", icon: StickyNote },
-  { to: "/statistics", label: "Statistics", icon: BarChart3 },
-  { to: "/settings", label: "Settings", icon: SettingsIcon },
+  { to: "/", label: "Focus", key: "navFocus", icon: Timer },
+  { to: "/tasks", label: "Tasks", key: "navTasks", icon: CheckSquare },
+  { to: "/habits", label: "Habits", key: "navHabits", icon: Repeat },
+  { to: "/interests", label: "Interests", key: "navInterests", icon: Compass },
+  { to: "/notes", label: "Notes", key: "navNotes", icon: StickyNote },
+  { to: "/statistics", label: "Statistics", key: "navStatistics", icon: BarChart3 },
+  { to: "/settings", label: "Settings", key: "navSettings", icon: SettingsIcon },
 ] as const;
+
 
 function ThemeSync() {
   const settings = useStore((s) => s.settings);
