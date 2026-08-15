@@ -45,6 +45,8 @@ export function HeaderBar() {
   const userName = useStore((s) => s.userName);
   const now = useNow();
   const timer = useTimer();
+  const t = useT();
+  const locale = localeFor(useLang());
 
   const initials = (userName ?? "?").trim().slice(0, 1).toUpperCase();
 
@@ -57,7 +59,7 @@ export function HeaderBar() {
           </div>
           {settings.showDate && (
             <div className="truncate text-xs text-muted-foreground">
-              {now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+              {now.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}
             </div>
           )}
         </div>
@@ -65,20 +67,22 @@ export function HeaderBar() {
           <div className="hidden items-center gap-2 rounded-full border border-border bg-surface px-3 py-1.5 sm:flex">
             <span className="h-2 w-2 rounded-full bg-primary urgent-pulse" />
             <span className="font-mono text-sm tabular-nums">{formatMs(timer.remainingMs)}</span>
-            <span className="label-xs">{timer.kind}</span>
+            <span className="label-xs">{timer.kind === "focus" ? t("focusSession") : t("breakLabel")}</span>
           </div>
         )}
       </div>
       <div className="flex items-center gap-3">
+        <LanguageSwitch />
         <QuickStart />
         <div className="hidden text-right sm:block">
           <div className="text-sm font-medium leading-tight">{userName}</div>
-          <div className="text-[11px] text-muted-foreground">Focus mode ready</div>
+          <div className="text-[11px] text-muted-foreground">{t("focusReady")}</div>
         </div>
         <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground">
           {initials}
         </div>
       </div>
     </header>
+
   );
 }
