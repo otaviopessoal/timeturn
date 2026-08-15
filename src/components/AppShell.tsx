@@ -39,6 +39,7 @@ function ThemeSync() {
 
 function NameGate({ children }: { children: ReactNode }) {
   const userName = useStore((s) => s.userName);
+  const t = useT();
   const [ready, setReady] = useState(false);
   const [value, setValue] = useState("");
 
@@ -61,19 +62,17 @@ function NameGate({ children }: { children: ReactNode }) {
           }}
         >
           <p className="label-xs">Time Turn</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">What&apos;s your name?</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Don&apos;t wait for pressure. Create it. Everything stays on this device.
-          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("yourName")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t("nameHint")}</p>
           <Input
             autoFocus
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Your name"
+            placeholder={t("namePlaceholder")}
             className="mt-6 h-12 text-base"
           />
           <Button type="submit" className="mt-4 h-12 w-full text-base font-semibold" disabled={!value.trim()}>
-            Enter TIME TURN
+            {t("enterApp")}
           </Button>
         </form>
       </div>
@@ -82,6 +81,7 @@ function NameGate({ children }: { children: ReactNode }) {
 
   return <>{children}</>;
 }
+
 
 function SideNav() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
