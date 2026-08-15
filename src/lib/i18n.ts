@@ -40,7 +40,26 @@ export const STRINGS: Dict = {
     en: "Ambient scene behind the clock and focus screen.",
     pt: "Cena ambiente atrás do relógio e da tela de foco.",
   },
+  navFocus: { en: "Focus", pt: "Foco" },
+  navTasks: { en: "Tasks", pt: "Tarefas" },
+  navHabits: { en: "Habits", pt: "Hábitos" },
+  navInterests: { en: "Interests", pt: "Interesses" },
+  navNotes: { en: "Notes", pt: "Notas" },
+  navStatistics: { en: "Statistics", pt: "Estatísticas" },
+  navSettings: { en: "Settings", pt: "Configurações" },
+  forProcrastinators: { en: "For procrastinators.", pt: "Para procrastinadores." },
+  timeIsPressure: { en: "TIME IS THE PRESSURE.", pt: "O TEMPO É A PRESSÃO." },
+  localFirst: { en: "Local-first · no account needed.", pt: "Local · sem precisar de conta." },
+  focusReady: { en: "Focus mode ready", pt: "Modo foco pronto" },
+  yourName: { en: "What's your name?", pt: "Qual é o seu nome?" },
+  nameHint: {
+    en: "Don't wait for pressure. Create it. Everything stays on this device.",
+    pt: "Não espere a pressão. Crie ela. Tudo fica neste dispositivo.",
+  },
+  namePlaceholder: { en: "Your name", pt: "Seu nome" },
+  enterApp: { en: "Enter TIME TURN", pt: "Entrar no TIME TURN" },
 };
+
 
 export function useLang(): Lang {
   return useStore((s) => s.settings.language ?? "en");
