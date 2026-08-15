@@ -1,7 +1,31 @@
 import { useEffect, useState } from "react";
-import { useStore } from "@/lib/store";
+import { updateSettings, useStore } from "@/lib/store";
 import { useTimer, formatMs } from "@/lib/timer";
+import { useLang, useT, localeFor } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { QuickStart } from "./QuickStart";
+
+function LanguageSwitch() {
+  const lang = useLang();
+  return (
+    <div className="flex items-center rounded-full border border-border bg-surface/70 p-0.5 backdrop-blur">
+      {(["en", "pt"] as const).map((l) => (
+        <button
+          key={l}
+          onClick={() => updateSettings({ language: l })}
+          aria-pressed={lang === l}
+          className={cn(
+            "rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors",
+            lang === l ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {l === "en" ? "EN" : "PT"}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 
 export function useNow(intervalMs = 1000) {
   const [now, setNow] = useState(() => new Date());
