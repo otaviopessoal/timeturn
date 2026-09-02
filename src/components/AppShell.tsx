@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 export const NAV = [
   { to: "/", label: "Focus", key: "navFocus", icon: Timer },
   { to: "/tasks", label: "Tasks", key: "navTasks", icon: CheckSquare },
+  { to: "/routine", label: "Routine", key: "navRoutine", icon: CalendarClock },
   { to: "/habits", label: "Habits", key: "navHabits", icon: Repeat },
   { to: "/interests", label: "Interests", key: "navInterests", icon: Compass },
   { to: "/notes", label: "Notes", key: "navNotes", icon: StickyNote },
