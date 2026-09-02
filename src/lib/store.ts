@@ -98,6 +98,7 @@ export function hydrate() {
         settings: { ...defaultState().settings, ...(parsed.settings ?? {}) },
         timer: { ...defaultState().timer, ...(parsed.timer ?? {}) },
         interests: Array.isArray(parsed.interests) ? parsed.interests : [],
+        routines: Array.isArray(parsed.routines) ? parsed.routines : [],
         tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map(migrateTask) : [],
       };
     }
