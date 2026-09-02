@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, CheckSquare, Compass, Repeat, Settings as SettingsIcon, StickyNote, Timer } from "lucide-react";
+import { BarChart3, CalendarClock, CheckSquare, Compass, Repeat, Settings as SettingsIcon, StickyNote, Timer } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ACCENTS, hydrate, setName, useStore } from "@/lib/store";
 import { TimerProvider } from "@/lib/timer";
