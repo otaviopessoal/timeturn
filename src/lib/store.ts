@@ -44,6 +44,7 @@ export const defaultState = (): AppState => ({
   habits: [],
   interests: [],
   sessions: [],
+  routines: [],
   scratch: "",
   timer: {
     kind: "focus",
