@@ -245,7 +245,7 @@ export function RoutinePlanner() {
                       <Button
                         size="sm"
                         variant="secondary"
-                        onClick={() => timer.startCustom?.({ focusMin: dur, title: a.title })}
+                        onClick={() => timer.startFocus({ focusMin: dur, presetId: "custom" })}
                       >
                         {dur}m
                       </Button>
