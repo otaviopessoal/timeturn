@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, CheckSquare, Compass, Repeat, Settings as SettingsIcon, StickyNote, Timer } from "lucide-react";
+import { BarChart3, CalendarClock, CheckSquare, Compass, Repeat, Settings as SettingsIcon, StickyNote, Timer } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { ACCENTS, hydrate, setName, useStore } from "@/lib/store";
 import { TimerProvider } from "@/lib/timer";
@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 export const NAV = [
   { to: "/", label: "Focus", key: "navFocus", icon: Timer },
   { to: "/tasks", label: "Tasks", key: "navTasks", icon: CheckSquare },
+  { to: "/routine", label: "Routine", key: "navRoutine", icon: CalendarClock },
   { to: "/habits", label: "Habits", key: "navHabits", icon: Repeat },
   { to: "/interests", label: "Interests", key: "navInterests", icon: Compass },
   { to: "/notes", label: "Notes", key: "navNotes", icon: StickyNote },
@@ -126,7 +127,7 @@ function BottomNav() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const t = useT();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t sm:grid-cols-7 border-border bg-sidebar/80 backdrop-blur-xl lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t sm:grid-cols-8 border-border bg-sidebar/80 backdrop-blur-xl lg:hidden">
       {NAV.map((item) => {
         const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
         return (

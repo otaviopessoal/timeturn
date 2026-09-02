@@ -58,6 +58,32 @@ export const STRINGS: Dict = {
   },
   namePlaceholder: { en: "Your name", pt: "Seu nome" },
   enterApp: { en: "Enter TIME TURN", pt: "Entrar no TIME TURN" },
+  navRoutine: { en: "Routine", pt: "Rotina" },
+  routineSubtitle: {
+    en: "Plan your day the way you want. Blocks, times and a check for what you actually did.",
+    pt: "Planeje seu dia do seu jeito. Blocos, horários e um check do que você realmente fez.",
+  },
+  routineDay: { en: "Day", pt: "Dia" },
+  today: { en: "Today", pt: "Hoje" },
+  tomorrow: { en: "Tomorrow", pt: "Amanhã" },
+  copyYesterday: { en: "Copy previous day", pt: "Copiar dia anterior" },
+  newActivity: { en: "New activity", pt: "Nova atividade" },
+  activityName: { en: "What will you do?", pt: "O que você vai fazer?" },
+  startTime: { en: "Start", pt: "Início" },
+  endTime: { en: "End", pt: "Término" },
+  activityNote: { en: "Note or goal (optional)", pt: "Nota ou meta (opcional)" },
+  addActivity: { en: "Add activity", pt: "Adicionar atividade" },
+  dayProgress: { en: "Day progress", pt: "Progresso do dia" },
+  planned: { en: "planned", pt: "planejado" },
+  routineEmpty: {
+    en: "No activities yet. Add your first block on the left.",
+    pt: "Nenhuma atividade ainda. Adicione seu primeiro bloco à esquerda.",
+  },
+  dayReflection: { en: "End of day reflection", pt: "Reflexão do fim do dia" },
+  reflectionHint: {
+    en: "What worked, what didn't, what changes tomorrow?",
+    pt: "O que funcionou, o que não funcionou, o que muda amanhã?",
+  },
 };
 
 
