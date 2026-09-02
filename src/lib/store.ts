@@ -266,3 +266,66 @@ export function importData(json: string) {
 export function resetData() {
   setState(() => defaultState());
 }
+
+/* ---------------- routine ---------------- */
+
+const sortActivities = (list: RoutineActivity[]) =>
+  [...list].sort((a, b) => a.start.localeCompare(b.start));
+
+function withRoutine(s: AppState, date: string, fn: (r: Routine) => Routine): AppState {
+  const existing = s.routines.find((r) => r.date === date) ?? { date, activities: [], reflection: "" };
+  const next = fn(existing);
+  const others = s.routines.filter((r) => r.date !== date);
+  return { ...s, routines: [...others, next].sort((a, b) => a.date.localeCompare(b.date)) };
+}
+
+export const getRoutine = (s: AppState, date: string): Routine =>
+  s.routines.find((r) => r.date === date) ?? { date, activities: [], reflection: "" };
+
+export const addRoutineActivity = (date: string, a: Omit<RoutineActivity, "id" | "done">) =>
+  setState((s) =>
+    withRoutine(s, date, (r) => ({
+      ...r,
+      activities: sortActivities([...r.activities, { ...a, id: uid(), done: false }]),
+    })),
+  );
+
+export const updateRoutineActivity = (date: string, id: string, patch: Partial<RoutineActivity>) =>
+  setState((s) =>
+    withRoutine(s, date, (r) => ({
+      ...r,
+      activities: sortActivities(r.activities.map((a) => (a.id === id ? { ...a, ...patch } : a))),
+    })),
+  );
+
+export const toggleRoutineActivity = (date: string, id: string) =>
+  setState((s) =>
+    withRoutine(s, date, (r) => ({
+      ...r,
+      activities: r.activities.map((a) => (a.id === id ? { ...a, done: !a.done } : a)),
+    })),
+  );
+
+export const removeRoutineActivity = (date: string, id: string) =>
+  setState((s) =>
+    withRoutine(s, date, (r) => ({ ...r, activities: r.activities.filter((a) => a.id !== id) })),
+  );
+
+export const setRoutineReflection = (date: string, reflection: string) =>
+  setState((s) => withRoutine(s, date, (r) => ({ ...r, reflection })));
+
+export const clearRoutine = (date: string) =>
+  setState((s) => ({ ...s, routines: s.routines.filter((r) => r.date !== date) }));
+
+/** Copies every activity from one day into another (unchecked). */
+export const copyRoutine = (from: string, to: string) =>
+  setState((s) => {
+    const src = getRoutine(s, from);
+    return withRoutine(s, to, (r) => ({
+      ...r,
+      activities: sortActivities([
+        ...r.activities,
+        ...src.activities.map((a) => ({ ...a, id: uid(), done: false })),
+      ]),
+    }));
+  });
