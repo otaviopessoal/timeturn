@@ -104,6 +104,28 @@ export type Settings = {
   language: "en" | "pt";
 };
 
+export type RoutineCategory = "work" | "study" | "health" | "personal" | "rest" | "other";
+
+export type RoutineActivity = {
+  id: string;
+  title: string;
+  /** "HH:MM" */
+  start: string;
+  /** "HH:MM" or null when open-ended. */
+  end: string | null;
+  category: RoutineCategory;
+  priority: Priority;
+  note: string;
+  done: boolean;
+};
+
+export type Routine = {
+  /** yyyy-mm-dd */
+  date: string;
+  activities: RoutineActivity[];
+  reflection: string;
+};
+
 export type AppState = {
   version: 1;
   userName: string | null;
@@ -113,6 +135,7 @@ export type AppState = {
   habits: Habit[];
   interests: Interest[];
   sessions: Session[];
+  routines: Routine[];
   scratch: string;
   timer: TimerState;
 };
