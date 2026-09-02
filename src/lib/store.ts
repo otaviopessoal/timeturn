@@ -1,5 +1,15 @@
 import { useSyncExternalStore } from "react";
-import type { AppState, Habit, Interest, Note, Session, Task, TimerState } from "./types";
+import type {
+  AppState,
+  Habit,
+  Interest,
+  Note,
+  Routine,
+  RoutineActivity,
+  Session,
+  Task,
+  TimerState,
+} from "./types";
 
 const KEY = "time-turn-v1";
 
