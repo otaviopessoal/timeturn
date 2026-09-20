@@ -250,13 +250,18 @@ export function RoutinePlanner() {
               return (
                 <li key={a.id} className={cn("panel flex items-start gap-3 p-4", a.done && "opacity-60")}>
                   <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={a.done}
                     onClick={() => toggleRoutineActivity(date, a.id)}
                     aria-label={a.title}
                     className={cn(
-                      "mt-0.5 h-5 w-5 shrink-0 rounded-md border border-border transition-colors",
-                      a.done && "bg-primary",
+                      "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border transition-colors",
+                      a.done && "border-primary bg-primary text-primary-foreground",
                     )}
-                  />
+                  >
+                    {a.done && <Check className="h-3.5 w-3.5" />}
+                  </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs text-primary">
