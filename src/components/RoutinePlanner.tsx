@@ -94,6 +94,41 @@ export function RoutinePlanner() {
     setEnd("");
   };
 
+  const [aiText, setAiText] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiErr, setAiErr] = useState(false);
+  const [aiReplace, setAiReplace] = useState(false);
+
+  const runAi = async () => {
+    if (!aiText.trim() || aiBusy) return;
+    setAiBusy(true);
+    setAiErr(false);
+    try {
+      const res = await organizeRoutine({ data: { text: aiText.trim(), lang, date } });
+      if (!res.activities.length) {
+        setAiErr(true);
+        return;
+      }
+      if (aiReplace) clearRoutine(date);
+      for (const a of res.activities) {
+        addRoutineActivity(date, {
+          title: a.title,
+          start: a.start,
+          end: a.end,
+          category: a.category,
+          priority: a.priority,
+          note: a.note,
+        });
+      }
+      setAiText("");
+    } catch {
+      setAiErr(true);
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
+
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
       <div className="space-y-4">
