@@ -217,7 +217,44 @@ export function RoutinePlanner() {
             {t("addActivity")}
           </Button>
         </form>
+
+        <div className="panel space-y-3 p-5">
+          <p className="label-xs flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            {t("aiTitle")}
+          </p>
+          <p className="text-xs text-muted-foreground">{t("aiHint")}</p>
+          <Textarea
+            value={aiText}
+            onChange={(e) => setAiText(e.target.value)}
+            placeholder={t("aiPlaceholder")}
+            className="min-h-[110px]"
+          />
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={aiReplace}
+            onClick={() => setAiReplace((v) => !v)}
+            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+          >
+            <span
+              className={cn(
+                "flex h-4 w-4 items-center justify-center rounded border border-border",
+                aiReplace && "border-primary bg-primary text-primary-foreground",
+              )}
+            >
+              {aiReplace && <Check className="h-3 w-3" />}
+            </span>
+            {t("aiReplace")}
+          </button>
+          {aiErr && <p className="text-xs text-destructive">{t("aiError")}</p>}
+          <Button type="button" className="w-full" onClick={runAi} disabled={!aiText.trim() || aiBusy}>
+            <Sparkles className="mr-2 h-4 w-4" />
+            {aiBusy ? t("aiRunning") : t("aiRun")}
+          </Button>
+        </div>
       </div>
+
 
       <div className="space-y-4">
         <div className="panel p-5">
