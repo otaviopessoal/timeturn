@@ -100,3 +100,20 @@ export function useT() {
 }
 
 export const localeFor = (lang: Lang) => (lang === "pt" ? "pt-BR" : "en-US");
+
+Object.assign(STRINGS, {
+  aiTitle: { en: "Organize with AI", pt: "Organizar com IA" },
+  aiHint: {
+    en: "Describe your day in your own words. Only runs when you click.",
+    pt: "Descreva seu dia do seu jeito. Só roda quando você clicar.",
+  },
+  aiPlaceholder: {
+    en: "e.g. wake at 7, gym, study english 2h in the afternoon, work 9 to 6, read before bed",
+    pt: "ex: acordar 7h, academia, estudar inglês 2h à tarde, trabalho das 9 às 18, ler antes de dormir",
+  },
+  aiRun: { en: "Organize my day", pt: "Organizar meu dia" },
+  aiRunning: { en: "Organizing…", pt: "Organizando…" },
+  aiReplace: { en: "Replace the day", pt: "Substituir o dia" },
+  aiError: { en: "Couldn't organize right now. Try again.", pt: "Não deu para organizar agora. Tente de novo." },
+  aiAdded: { en: "activities added", pt: "atividades adicionadas" },
+});

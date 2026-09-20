@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, Copy, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Check, Copy, Plus, Sparkles, Trash2 } from "lucide-react";
 import {
   addRoutineActivity,
   clearRoutine,
   copyRoutine,
-  getRoutine,
   removeRoutineActivity,
   setRoutineReflection,
   toggleRoutineActivity,
   useStore,
 } from "@/lib/store";
+import { organizeRoutine } from "@/lib/routine.functions";
 import type { Priority, RoutineCategory } from "@/lib/types";
 import { useLang, useT } from "@/lib/i18n";
 import { useTimer } from "@/lib/timer";
@@ -93,6 +93,41 @@ export function RoutinePlanner() {
     setNote("");
     setEnd("");
   };
+
+  const [aiText, setAiText] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiErr, setAiErr] = useState(false);
+  const [aiReplace, setAiReplace] = useState(false);
+
+  const runAi = async () => {
+    if (!aiText.trim() || aiBusy) return;
+    setAiBusy(true);
+    setAiErr(false);
+    try {
+      const res = await organizeRoutine({ data: { text: aiText.trim(), lang, date } });
+      if (!res.activities.length) {
+        setAiErr(true);
+        return;
+      }
+      if (aiReplace) clearRoutine(date);
+      for (const a of res.activities) {
+        addRoutineActivity(date, {
+          title: a.title,
+          start: a.start,
+          end: a.end,
+          category: a.category,
+          priority: a.priority,
+          note: a.note,
+        });
+      }
+      setAiText("");
+    } catch {
+      setAiErr(true);
+    } finally {
+      setAiBusy(false);
+    }
+  };
+
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
@@ -182,7 +217,44 @@ export function RoutinePlanner() {
             {t("addActivity")}
           </Button>
         </form>
+
+        <div className="panel space-y-3 p-5">
+          <p className="label-xs flex items-center gap-2">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            {t("aiTitle")}
+          </p>
+          <p className="text-xs text-muted-foreground">{t("aiHint")}</p>
+          <Textarea
+            value={aiText}
+            onChange={(e) => setAiText(e.target.value)}
+            placeholder={t("aiPlaceholder")}
+            className="min-h-[110px]"
+          />
+          <button
+            type="button"
+            role="checkbox"
+            aria-checked={aiReplace}
+            onClick={() => setAiReplace((v) => !v)}
+            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground"
+          >
+            <span
+              className={cn(
+                "flex h-4 w-4 items-center justify-center rounded border border-border",
+                aiReplace && "border-primary bg-primary text-primary-foreground",
+              )}
+            >
+              {aiReplace && <Check className="h-3 w-3" />}
+            </span>
+            {t("aiReplace")}
+          </button>
+          {aiErr && <p className="text-xs text-destructive">{t("aiError")}</p>}
+          <Button type="button" className="w-full" onClick={runAi} disabled={!aiText.trim() || aiBusy}>
+            <Sparkles className="mr-2 h-4 w-4" />
+            {aiBusy ? t("aiRunning") : t("aiRun")}
+          </Button>
+        </div>
       </div>
+
 
       <div className="space-y-4">
         <div className="panel p-5">
@@ -215,13 +287,18 @@ export function RoutinePlanner() {
               return (
                 <li key={a.id} className={cn("panel flex items-start gap-3 p-4", a.done && "opacity-60")}>
                   <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={a.done}
                     onClick={() => toggleRoutineActivity(date, a.id)}
                     aria-label={a.title}
                     className={cn(
-                      "mt-0.5 h-5 w-5 shrink-0 rounded-md border border-border transition-colors",
-                      a.done && "bg-primary",
+                      "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-border transition-colors",
+                      a.done && "border-primary bg-primary text-primary-foreground",
                     )}
-                  />
+                  >
+                    {a.done && <Check className="h-3.5 w-3.5" />}
+                  </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-mono text-xs text-primary">
