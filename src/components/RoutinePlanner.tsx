@@ -1,15 +1,15 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, Copy, Plus, Trash2 } from "lucide-react";
+import { CalendarDays, Check, Copy, Plus, Sparkles, Trash2 } from "lucide-react";
 import {
   addRoutineActivity,
   clearRoutine,
   copyRoutine,
-  getRoutine,
   removeRoutineActivity,
   setRoutineReflection,
   toggleRoutineActivity,
   useStore,
 } from "@/lib/store";
+import { organizeRoutine } from "@/lib/routine.functions";
 import type { Priority, RoutineCategory } from "@/lib/types";
 import { useLang, useT } from "@/lib/i18n";
 import { useTimer } from "@/lib/timer";
