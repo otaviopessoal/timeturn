@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type {
   AppState,
+  CalendarEvent,
   Habit,
   Interest,
   Note,
