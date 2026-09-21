@@ -126,6 +126,25 @@ export type Routine = {
   reflection: string;
 };
 
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  /** yyyy-mm-dd */
+  date: string;
+  /** "HH:MM" */
+  start: string;
+  /** "HH:MM" or null */
+  end: string | null;
+  description: string;
+  priority: Priority | null;
+  taskId: string | null;
+  routineLinked: boolean;
+  /** Notion page id when this event mirrors a Notion row. */
+  notionPageId?: string | null;
+  createdAt: number;
+  updatedAt: number;
+};
+
 export type AppState = {
   version: 1;
   userName: string | null;
@@ -136,6 +155,7 @@ export type AppState = {
   interests: Interest[];
   sessions: Session[];
   routines: Routine[];
+  events: CalendarEvent[];
   scratch: string;
   timer: TimerState;
 };

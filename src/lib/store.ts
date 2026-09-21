@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type {
   AppState,
+  CalendarEvent,
   Habit,
   Interest,
   Note,
@@ -55,6 +56,7 @@ export const defaultState = (): AppState => ({
   interests: [],
   sessions: [],
   routines: [],
+  events: [],
   scratch: "",
   timer: {
     kind: "focus",
@@ -109,6 +111,7 @@ export function hydrate() {
         timer: { ...defaultState().timer, ...(parsed.timer ?? {}) },
         interests: Array.isArray(parsed.interests) ? parsed.interests : [],
         routines: Array.isArray(parsed.routines) ? parsed.routines : [],
+        events: Array.isArray(parsed.events) ? parsed.events : [],
         tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map(migrateTask) : [],
       };
     }
@@ -140,6 +143,27 @@ export function getState() {
 function subscribe(cb: () => void) {
   listeners.add(cb);
   return () => listeners.delete(cb);
+}
+
+/** Subscribe from outside React (used by the cloud sync). */
+export function subscribeStore(cb: () => void) {
+  listeners.add(cb);
+  return () => {
+    listeners.delete(cb);
+  };
+}
+
+/** Wipes the in-memory + device copy when a user signs out. */
+export function clearLocalWorkspace() {
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      /* ignore */
+    }
+  }
+  state = defaultState();
+  emit();
 }
 
 const serverSnapshot = defaultState();
@@ -329,3 +353,23 @@ export const copyRoutine = (from: string, to: string) =>
       ]),
     }));
   });
+
+/* ---------------- calendar ---------------- */
+
+export const addEvent = (e: Omit<CalendarEvent, "id" | "createdAt" | "updatedAt">) => {
+  const id = uid();
+  setState((s) => ({
+    ...s,
+    events: [...s.events, { ...e, id, createdAt: Date.now(), updatedAt: Date.now() }],
+  }));
+  return id;
+};
+
+export const updateEvent = (id: string, patch: Partial<CalendarEvent>) =>
+  setState((s) => ({
+    ...s,
+    events: s.events.map((e) => (e.id === id ? { ...e, ...patch, updatedAt: Date.now() } : e)),
+  }));
+
+export const removeEvent = (id: string) =>
+  setState((s) => ({ ...s, events: s.events.filter((e) => e.id !== id) }));
