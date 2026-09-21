@@ -55,6 +55,7 @@ export const defaultState = (): AppState => ({
   interests: [],
   sessions: [],
   routines: [],
+  events: [],
   scratch: "",
   timer: {
     kind: "focus",
@@ -109,6 +110,7 @@ export function hydrate() {
         timer: { ...defaultState().timer, ...(parsed.timer ?? {}) },
         interests: Array.isArray(parsed.interests) ? parsed.interests : [],
         routines: Array.isArray(parsed.routines) ? parsed.routines : [],
+        events: Array.isArray(parsed.events) ? parsed.events : [],
         tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map(migrateTask) : [],
       };
     }
@@ -140,6 +142,27 @@ export function getState() {
 function subscribe(cb: () => void) {
   listeners.add(cb);
   return () => listeners.delete(cb);
+}
+
+/** Subscribe from outside React (used by the cloud sync). */
+export function subscribeStore(cb: () => void) {
+  listeners.add(cb);
+  return () => {
+    listeners.delete(cb);
+  };
+}
+
+/** Wipes the in-memory + device copy when a user signs out. */
+export function clearLocalWorkspace() {
+  if (typeof window !== "undefined") {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      /* ignore */
+    }
+  }
+  state = defaultState();
+  emit();
 }
 
 const serverSnapshot = defaultState();
