@@ -352,3 +352,23 @@ export const copyRoutine = (from: string, to: string) =>
       ]),
     }));
   });
+
+/* ---------------- calendar ---------------- */
+
+export const addEvent = (e: Omit<CalendarEvent, "id" | "createdAt" | "updatedAt">) => {
+  const id = uid();
+  setState((s) => ({
+    ...s,
+    events: [...s.events, { ...e, id, createdAt: Date.now(), updatedAt: Date.now() }],
+  }));
+  return id;
+};
+
+export const updateEvent = (id: string, patch: Partial<CalendarEvent>) =>
+  setState((s) => ({
+    ...s,
+    events: s.events.map((e) => (e.id === id ? { ...e, ...patch, updatedAt: Date.now() } : e)),
+  }));
+
+export const removeEvent = (id: string) =>
+  setState((s) => ({ ...s, events: s.events.filter((e) => e.id !== id) }));
