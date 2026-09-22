@@ -301,7 +301,7 @@ export function CalendarBoard() {
                     size="sm"
                     variant="ghost"
                     className="h-7 gap-1 text-[11px]"
-                    onClick={() => timer.startFocus({ taskId: e.taskId })}
+                    onClick={() => timer.startFocus({ taskId: e.taskId ?? null })}
                   >
                     <Play className="h-3 w-3" /> {t("calStartFocus")}
                   </Button>
