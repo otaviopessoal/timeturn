@@ -1,24 +1,38 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, CalendarClock, CheckSquare, Compass, Repeat, Settings as SettingsIcon, StickyNote, Timer } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  CalendarClock,
+  CalendarDays,
+  CheckSquare,
+  Compass,
+  Repeat,
+  Settings as SettingsIcon,
+  StickyNote,
+  Timer,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { ACCENTS, hydrate, setName, useStore } from "@/lib/store";
+import { ACCENTS, clearLocalWorkspace, hydrate, useStore } from "@/lib/store";
 import { TimerProvider } from "@/lib/timer";
 import { FocusModeProvider, useFocusMode } from "@/lib/focus-mode";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { loadUserWorkspace, startCloudSync } from "@/lib/cloud";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
 import { AmbientBackground } from "./AmbientBackground";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AuthScreen, PasswordResetScreen } from "./AuthScreen";
 
 
 export const NAV = [
   { to: "/", label: "Focus", key: "navFocus", icon: Timer },
   { to: "/tasks", label: "Tasks", key: "navTasks", icon: CheckSquare },
+  { to: "/calendar", label: "Calendar", key: "navCalendar", icon: CalendarDays },
   { to: "/routine", label: "Routine", key: "navRoutine", icon: CalendarClock },
   { to: "/habits", label: "Habits", key: "navHabits", icon: Repeat },
   { to: "/interests", label: "Interests", key: "navInterests", icon: Compass },
   { to: "/notes", label: "Notes", key: "navNotes", icon: StickyNote },
+  { to: "/notion", label: "Notion", key: "navNotion", icon: BookOpen },
   { to: "/statistics", label: "Statistics", key: "navStatistics", icon: BarChart3 },
   { to: "/settings", label: "Settings", key: "navSettings", icon: SettingsIcon },
 ] as const;
