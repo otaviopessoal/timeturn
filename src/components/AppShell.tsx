@@ -52,44 +52,50 @@ function ThemeSync() {
   return null;
 }
 
-function NameGate({ children }: { children: ReactNode }) {
-  const userName = useStore((s) => s.userName);
+/** Requires a signed-in account, then loads that account's private workspace. */
+function AccountGate({ children }: { children: ReactNode }) {
+  const { session, loading, recovery, clearRecovery } = useAuth();
   const t = useT();
   const [ready, setReady] = useState(false);
-  const [value, setValue] = useState("");
+  const [workspaceUser, setWorkspaceUser] = useState<string | null>(null);
 
   useEffect(() => {
     hydrate();
     setReady(true);
   }, []);
 
-  if (!ready) return null;
+  const userId = session?.user.id ?? null;
 
-  if (!userName) {
+  useEffect(() => {
+    if (!userId) {
+      setWorkspaceUser(null);
+      return;
+    }
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    const fallbackName =
+      (session?.user.user_metadata?.["display_name"] as string | undefined) ??
+      (session?.user.user_metadata?.["full_name"] as string | undefined) ??
+      session?.user.email?.split("@")[0] ??
+      "there";
+    void loadUserWorkspace(userId, fallbackName).then(() => {
+      if (cancelled) return;
+      stop = startCloudSync(userId);
+      setWorkspaceUser(userId);
+    });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [userId, session]);
+
+  if (!ready || loading) return null;
+  if (recovery) return <PasswordResetScreen onDone={clearRecovery} />;
+  if (!session) return <AuthScreen />;
+  if (workspaceUser !== userId) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center px-6">
-        <div className="pointer-events-none absolute inset-0 glow" />
-        <form
-          className="panel pop-in relative w-full max-w-md p-8"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (value.trim()) setName(value.trim());
-          }}
-        >
-          <p className="label-xs">Time Turn</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("yourName")}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{t("nameHint")}</p>
-          <Input
-            autoFocus
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder={t("namePlaceholder")}
-            className="mt-6 h-12 text-base"
-          />
-          <Button type="submit" className="mt-4 h-12 w-full text-base font-semibold" disabled={!value.trim()}>
-            {t("enterApp")}
-          </Button>
-        </form>
+      <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">
+        {t("syncing")}
       </div>
     );
   }
