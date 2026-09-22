@@ -147,7 +147,7 @@ function BottomNav() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const t = useT();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t sm:grid-cols-8 border-border bg-sidebar/80 backdrop-blur-xl lg:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t sm:grid-cols-10 border-border bg-sidebar/80 backdrop-blur-xl lg:hidden">
       {NAV.map((item) => {
         const active = item.to === "/" ? pathname === "/" : pathname.startsWith(item.to);
         return (
