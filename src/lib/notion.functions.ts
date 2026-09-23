@@ -89,11 +89,25 @@ export const completeNotionConnection = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+type NotionStatus = {
+  connected: boolean;
+  workspaceName: string | null;
+  reconnectRequired: boolean;
+  sourceId: string | null;
+};
+
 export const notionStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .handler(async ({ context }): Promise<NotionStatus> => {
     const conn = await loadKey(context.userId);
-    if (!conn) return { connected: false as const };
+    const empty: NotionStatus = {
+      connected: false,
+      workspaceName: null,
+      reconnectRequired: false,
+      sourceId: null,
+    };
+    if (!conn) return empty;
+    const scopes = (conn.syncScopes ?? {}) as { sourceId?: string };
     try {
       const me = await notion(conn.connectionAPIKey, "/v1/users/me");
       const bot = me["bot"] as { workspace_name?: string } | undefined;
@@ -103,17 +117,19 @@ export const notionStatus = createServerFn({ method: "GET" })
         await setWorkspaceName(context.userId, CONNECTOR_ID, workspaceName);
       }
       return {
-        connected: true as const,
+        connected: true,
         workspaceName,
-        scopes: (conn.syncScopes ?? {}) as Record<string, unknown>,
+        reconnectRequired: false,
+        sourceId: scopes.sourceId ?? null,
       };
     } catch (e) {
       if (e instanceof Error && e.message === "RECONNECT_REQUIRED") {
-        return { connected: false as const, reconnectRequired: true };
+        return { ...empty, reconnectRequired: true };
       }
       throw e;
     }
   });
+
 
 /** Lists the databases (data sources) the user shared with TIME TURN. */
 export const listNotionSources = createServerFn({ method: "GET" })
