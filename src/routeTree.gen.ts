@@ -14,6 +14,7 @@ import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as HabitsRouteImport } from './routes/habits'
 import { Route as InterestsRouteImport } from './routes/interests'
 import { Route as NotesRouteImport } from './routes/notes'
+import { Route as NotionRouteImport } from './routes/notion'
 import { Route as RoutineRouteImport } from './routes/routine'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StatisticsRouteImport } from './routes/statistics'
@@ -43,6 +44,11 @@ const InterestsRoute = InterestsRouteImport.update({
 const NotesRoute = NotesRouteImport.update({
   id: '/notes',
   path: '/notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotionRoute = NotionRouteImport.update({
+  id: '/notion',
+  path: '/notion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoutineRoute = RoutineRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/habits': typeof HabitsRoute
   '/interests': typeof InterestsRoute
   '/notes': typeof NotesRoute
+  '/notion': typeof NotionRoute
   '/routine': typeof RoutineRoute
   '/settings': typeof SettingsRoute
   '/statistics': typeof StatisticsRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/habits': typeof HabitsRoute
   '/interests': typeof InterestsRoute
   '/notes': typeof NotesRoute
+  '/notion': typeof NotionRoute
   '/routine': typeof RoutineRoute
   '/settings': typeof SettingsRoute
   '/statistics': typeof StatisticsRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/habits': typeof HabitsRoute
   '/interests': typeof InterestsRoute
   '/notes': typeof NotesRoute
+  '/notion': typeof NotionRoute
   '/routine': typeof RoutineRoute
   '/settings': typeof SettingsRoute
   '/statistics': typeof StatisticsRoute
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/habits'
     | '/interests'
     | '/notes'
+    | '/notion'
     | '/routine'
     | '/settings'
     | '/statistics'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/habits'
     | '/interests'
     | '/notes'
+    | '/notion'
     | '/routine'
     | '/settings'
     | '/statistics'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/habits'
     | '/interests'
     | '/notes'
+    | '/notion'
     | '/routine'
     | '/settings'
     | '/statistics'
@@ -153,6 +165,7 @@ export interface RootRouteChildren {
   HabitsRoute: typeof HabitsRoute
   InterestsRoute: typeof InterestsRoute
   NotesRoute: typeof NotesRoute
+  NotionRoute: typeof NotionRoute
   RoutineRoute: typeof RoutineRoute
   SettingsRoute: typeof SettingsRoute
   StatisticsRoute: typeof StatisticsRoute
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       path: '/notes'
       fullPath: '/notes'
       preLoaderRoute: typeof NotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notion': {
+      id: '/notion'
+      path: '/notion'
+      fullPath: '/notion'
+      preLoaderRoute: typeof NotionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/routine': {
@@ -241,6 +261,7 @@ const rootRouteChildren: RootRouteChildren = {
   HabitsRoute: HabitsRoute,
   InterestsRoute: InterestsRoute,
   NotesRoute: NotesRoute,
+  NotionRoute: NotionRoute,
   RoutineRoute: RoutineRoute,
   SettingsRoute: SettingsRoute,
   StatisticsRoute: StatisticsRoute,
