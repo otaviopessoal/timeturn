@@ -94,17 +94,13 @@ export function AuthScreen() {
   return (
     <div className="relative flex min-h-screen items-center justify-center px-6 py-12">
       <AmbientBackground />
-      <div className="panel pop-in relative z-10 w-full max-w-md p-8">
-        <div className="flex items-center gap-3">
-          <img src={logoIcon} alt="TIME TURN logo" className="h-11 w-11 rounded-full" />
-          <span className="font-display text-lg font-bold tracking-[0.18em]">
-            TIME <span className="text-primary">TURN</span>
-          </span>
-        </div>
-        <h1 className="mt-6 font-display text-3xl font-bold tracking-tight">
+      <div className="panel pop-in relative z-10 w-full max-w-md p-8 backdrop-blur-xl">
+        <Logo size="lg" />
+        <div className="mx-auto mt-6 h-px w-16 bg-primary/40" />
+        <h1 className="mt-6 text-center font-display text-2xl font-bold tracking-tight">
           {mode === "signup" ? s.signup : s.login}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">{s.hint}</p>
+        <p className="mt-2 text-center text-sm text-muted-foreground">{s.hint}</p>
 
         <form className="mt-6 space-y-4" onSubmit={submit}>
           <div className="space-y-1.5">
