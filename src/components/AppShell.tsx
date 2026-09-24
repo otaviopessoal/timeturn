@@ -195,11 +195,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <TimerProvider>
       <ThemeSync />
+      <AuthProvider>
       <AccountGate>
         <FocusModeProvider>
           <ShellBody>{children}</ShellBody>
         </FocusModeProvider>
       </AccountGate>
+      </AuthProvider>
     </TimerProvider>
   );
 }

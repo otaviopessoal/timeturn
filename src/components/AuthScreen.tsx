@@ -65,7 +65,7 @@ export function AuthScreen() {
   return (
     <div className="relative flex min-h-screen items-center justify-center px-6 py-12">
       <AmbientBackground />
-      <div className="panel pop-in relative w-full max-w-md p-8">
+      <div className="panel pop-in relative z-10 w-full max-w-md p-8">
         <p className="label-xs">TIME TURN</p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">
           {mode === "signup" ? t("authSignUp") : mode === "forgot" ? t("authForgot") : t("authLogIn")}
@@ -161,7 +161,7 @@ export function PasswordResetScreen({ onDone }: { onDone: () => void }) {
   return (
     <div className="relative flex min-h-screen items-center justify-center px-6">
       <AmbientBackground />
-      <form className="panel pop-in relative w-full max-w-md p-8" onSubmit={submit}>
+      <form className="panel pop-in relative z-10 w-full max-w-md p-8" onSubmit={submit}>
         <p className="label-xs">TIME TURN</p>
         <h1 className="mt-2 font-display text-2xl font-bold">{t("authNewPassword")}</h1>
         <Input
