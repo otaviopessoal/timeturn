@@ -53,21 +53,27 @@ export type Database = {
           display_name: string | null
           email: string | null
           id: string
+          recovery_email: string | null
           updated_at: string
+          username: string | null
         }
         Insert: {
           created_at?: string
           display_name?: string | null
           email?: string | null
           id: string
+          recovery_email?: string | null
           updated_at?: string
+          username?: string | null
         }
         Update: {
           created_at?: string
           display_name?: string | null
           email?: string | null
           id?: string
+          recovery_email?: string | null
           updated_at?: string
+          username?: string | null
         }
         Relationships: []
       }

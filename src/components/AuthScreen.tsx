@@ -1,139 +1,161 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { useT } from "@/lib/i18n";
+import { useLang, useT } from "@/lib/i18n";
 import { AmbientBackground } from "./AmbientBackground";
+import logoIcon from "@/assets/logo-icon.png";
 
-type Mode = "login" | "signup" | "forgot";
+type Mode = "login" | "signup";
+
+const normalize = (v: string) => v.trim().toLowerCase();
+const VALID = /^[a-z0-9_.]{3,24}$/;
+/** Nicknames are turned into a private internal login id; no e-mail is ever sent. */
+const loginId = (nick: string) => `${normalize(nick)}@users.timeturn.app`;
+
+const TXT = {
+  en: {
+    login: "Log in",
+    signup: "Create account",
+    hint: "Just a nickname and a password. Everything is saved to your account.",
+    nick: "Nickname",
+    nickHint: "3–24 characters: letters, numbers, _ or .",
+    pass: "Password",
+    recovery: "Recovery e-mail (optional)",
+    have: "I already have an account",
+    none: "Create an account",
+    taken: "That nickname is already taken.",
+    invalid: "Nickname must be 3–24 characters: letters, numbers, _ or .",
+    wrong: "Wrong nickname or password.",
+    created: "Account created!",
+  },
+  pt: {
+    login: "Entrar",
+    signup: "Criar conta",
+    hint: "Só um apelido e uma senha. Tudo fica salvo na sua conta.",
+    nick: "Apelido",
+    nickHint: "3–24 caracteres: letras, números, _ ou .",
+    pass: "Senha",
+    recovery: "E-mail de recuperação (opcional)",
+    have: "Já tenho uma conta",
+    none: "Criar uma conta",
+    taken: "Esse apelido já está em uso.",
+    invalid: "O apelido precisa ter 3–24 caracteres: letras, números, _ ou .",
+    wrong: "Apelido ou senha incorretos.",
+    created: "Conta criada!",
+  },
+};
 
 export function AuthScreen() {
-  const t = useT();
+  const s = TXT[useLang()];
   const [mode, setMode] = useState<Mode>("login");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [nick, setNick] = useState("");
   const [password, setPassword] = useState("");
+  const [recovery, setRecovery] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    const n = normalize(nick);
+    if (!VALID.test(n)) {
+      toast.error(s.invalid);
+      return;
+    }
     setBusy(true);
     try {
       if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email: email.trim(),
+        const { data, error } = await supabase.auth.signUp({
+          email: loginId(n),
           password,
           options: {
-            emailRedirectTo: window.location.origin,
-            data: { display_name: name.trim() || email.split("@")[0] },
+            data: { username: n, display_name: nick.trim(), recovery_email: recovery.trim() },
           },
         });
-        if (error) throw error;
-        toast.success(t("authCheckEmail"));
-        setMode("login");
-      } else if (mode === "login") {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (error) throw error;
+        if (error) {
+          toast.error(/registered|exists/i.test(error.message) ? s.taken : error.message);
+          return;
+        }
+        if (data.user && data.user.identities?.length === 0) {
+          toast.error(s.taken);
+          return;
+        }
+        toast.success(s.created);
       } else {
-        await supabase.auth.resetPasswordForEmail(email.trim(), {
-          redirectTo: window.location.origin,
-        });
-        // Never reveal whether the account exists.
-        toast.success(t("authResetSent"));
-        setMode("login");
+        const { error } = await supabase.auth.signInWithPassword({ email: loginId(n), password });
+        if (error) toast.error(s.wrong);
       }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t("authGenericError"));
     } finally {
       setBusy(false);
     }
-  }
-
-  async function google() {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) toast.error(t("authGenericError"));
   }
 
   return (
     <div className="relative flex min-h-screen items-center justify-center px-6 py-12">
       <AmbientBackground />
       <div className="panel pop-in relative z-10 w-full max-w-md p-8">
-        <p className="label-xs">TIME TURN</p>
-        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight">
-          {mode === "signup" ? t("authSignUp") : mode === "forgot" ? t("authForgot") : t("authLogIn")}
+        <div className="flex items-center gap-3">
+          <img src={logoIcon} alt="TIME TURN logo" className="h-11 w-11 rounded-full" />
+          <span className="font-display text-lg font-bold tracking-[0.18em]">
+            TIME <span className="text-primary">TURN</span>
+          </span>
+        </div>
+        <h1 className="mt-6 font-display text-3xl font-bold tracking-tight">
+          {mode === "signup" ? s.signup : s.login}
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {mode === "forgot" ? t("authForgotHint") : t("authHint")}
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">{s.hint}</p>
 
         <form className="mt-6 space-y-4" onSubmit={submit}>
-          {mode === "signup" && (
-            <div className="space-y-1.5">
-              <Label htmlFor="name">{t("authName")}</Label>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-            </div>
-          )}
           <div className="space-y-1.5">
-            <Label htmlFor="email">{t("authEmail")}</Label>
+            <Label htmlFor="nick">{s.nick}</Label>
             <Input
-              id="email"
-              type="email"
+              id="nick"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
+              value={nick}
+              onChange={(e) => setNick(e.target.value)}
+              autoComplete="username"
+              placeholder="cuscuz123"
+            />
+            {mode === "signup" && <p className="text-[11px] text-muted-foreground">{s.nickHint}</p>}
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="password">{s.pass}</Label>
+            <Input
+              id="password"
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
             />
           </div>
-          {mode !== "forgot" && (
+          {mode === "signup" && (
             <div className="space-y-1.5">
-              <Label htmlFor="password">{t("authPassword")}</Label>
+              <Label htmlFor="recovery">{s.recovery}</Label>
               <Input
-                id="password"
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                id="recovery"
+                type="email"
+                value={recovery}
+                onChange={(e) => setRecovery(e.target.value)}
+                autoComplete="email"
               />
             </div>
           )}
           <Button type="submit" className="h-11 w-full font-semibold" disabled={busy}>
-            {mode === "signup" ? t("authSignUp") : mode === "forgot" ? t("authSendLink") : t("authLogIn")}
+            {mode === "signup" ? s.signup : s.login}
           </Button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="h-px flex-1 bg-border" /> {t("authOr")} <span className="h-px flex-1 bg-border" />
-        </div>
-
-        <Button variant="outline" className="h-11 w-full" onClick={google} type="button">
-          {t("authGoogle")}
-        </Button>
-
-        <div className="mt-6 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
-          {mode !== "login" ? (
-            <button type="button" className="hover:text-foreground" onClick={() => setMode("login")}>
-              {t("authHaveAccount")}
-            </button>
-          ) : (
-            <button type="button" className="hover:text-foreground" onClick={() => setMode("signup")}>
-              {t("authNoAccount")}
-            </button>
-          )}
-          {mode !== "forgot" && (
-            <button type="button" className="hover:text-foreground" onClick={() => setMode("forgot")}>
-              {t("authForgot")}
-            </button>
-          )}
+        <div className="mt-6 text-xs text-muted-foreground">
+          <button
+            type="button"
+            className="hover:text-foreground"
+            onClick={() => setMode(mode === "login" ? "signup" : "login")}
+          >
+            {mode === "login" ? s.none : s.have}
+          </button>
         </div>
       </div>
     </div>

@@ -22,6 +22,7 @@ import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
 import { AmbientBackground } from "./AmbientBackground";
 import { AuthScreen, PasswordResetScreen } from "./AuthScreen";
+import logoIcon from "@/assets/logo-icon.png";
 
 
 export const NAV = [
@@ -110,7 +111,7 @@ function SideNav() {
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar/70 backdrop-blur-xl px-3 py-6 lg:flex">
       <div className="px-3">
-        <div className="font-display text-lg font-bold tracking-[0.18em]">TIME TURN</div>
+        <div className="flex items-center gap-2.5"><img src={logoIcon} alt="TIME TURN logo" className="h-9 w-9 rounded-full" /><span className="font-display text-lg font-bold tracking-[0.18em]">TIME <span className="text-primary">TURN</span></span></div>
         <div className="mt-1 text-xs text-muted-foreground">{t("forProcrastinators")}</div>
       </div>
       <nav className="mt-8 flex flex-col gap-1">

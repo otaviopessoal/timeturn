@@ -9,3 +9,5 @@
 - [x] Calendar tab: month/week/day, appointments, task deadlines, routine blocks, focus sessions
 - [x] Notion tab: page, secure connect flow, pick database, import/send tasks, disconnect
 - [ ] Notion: link the Notion connector client (needs user approval)
+- [x] Login only with unique nickname + password (no verification email), optional recovery email
+- [x] Use uploaded logo: dark round icon as favicon, full logo in sidebar/login
