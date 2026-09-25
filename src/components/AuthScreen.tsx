@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useLang, useT } from "@/lib/i18n";
 import { AmbientBackground } from "./AmbientBackground";
-import logoIcon from "@/assets/logo-icon.png";
+import { Logo } from "@/components/Logo";
 
 type Mode = "login" | "signup";
 
@@ -111,7 +111,7 @@ export function AuthScreen() {
               value={nick}
               onChange={(e) => setNick(e.target.value)}
               autoComplete="username"
-              placeholder="cuscuz123"
+              placeholder="seu_apelido"
             />
             {mode === "signup" && <p className="text-[11px] text-muted-foreground">{s.nickHint}</p>}
           </div>
