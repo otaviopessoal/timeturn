@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, Check, Copy, Plus, Sparkles, Trash2 } from "lucide-react";
+import { CalendarDays, Check, Copy, Mic, MicOff, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useSpeech } from "@/lib/use-speech";
 import {
   addRoutineActivity,
   clearRoutine,
@@ -98,6 +99,7 @@ export function RoutinePlanner() {
   const [aiBusy, setAiBusy] = useState(false);
   const [aiErr, setAiErr] = useState(false);
   const [aiReplace, setAiReplace] = useState(false);
+  const speech = useSpeech(lang, (txt) => setAiText((v) => (v ? `${v} ${txt}` : txt)));
 
   const runAi = async () => {
     if (!aiText.trim() || aiBusy) return;
@@ -224,12 +226,29 @@ export function RoutinePlanner() {
             {t("aiTitle")}
           </p>
           <p className="text-xs text-muted-foreground">{t("aiHint")}</p>
-          <Textarea
-            value={aiText}
-            onChange={(e) => setAiText(e.target.value)}
-            placeholder={t("aiPlaceholder")}
-            className="min-h-[110px]"
-          />
+          <div className="relative">
+            <Textarea
+              value={aiText}
+              onChange={(e) => setAiText(e.target.value)}
+              placeholder={t("aiPlaceholder")}
+              className="min-h-[110px] pr-12"
+            />
+            {speech.supported && (
+              <Button
+                type="button"
+                size="icon"
+                variant={speech.listening ? "default" : "ghost"}
+                onClick={speech.toggle}
+                aria-label={lang === "pt" ? "Falar" : "Speak"}
+                className={cn("absolute bottom-2 right-2 h-8 w-8", speech.listening && "animate-pulse")}
+              >
+                {speech.listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              </Button>
+            )}
+          </div>
+          {speech.listening && (
+            <p className="text-xs text-primary">{lang === "pt" ? "Ouvindo… fale sua rotina" : "Listening… describe your day"}</p>
+          )}
           <button
             type="button"
             role="checkbox"
