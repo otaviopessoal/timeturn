@@ -11,3 +11,6 @@
 - [ ] Notion: link the Notion connector client (needs user approval)
 - [x] Login only with unique nickname + password (no verification email), optional recovery email
 - [x] Use uploaded logo: dark round icon as favicon, full logo in sidebar/login
+- [ ] Áudio (gravar e transcrever) + IA em Tarefas, Rotina (consertar) e Hábitos
+- [ ] Notas: selecionar trecho e botão de IA corrige só a seleção
+- [x] Logo original do usuário de volta
