@@ -1,5 +1,8 @@
-import { useMemo, useState } from "react";
-import { Pin, Plus, Search, Trash2 } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Pin, Plus, Search, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { toast } from "sonner";
+import { polishNote } from "@/lib/notes.functions";
+import { useLang } from "@/lib/i18n";
 import { addNote, removeNote, updateNote, useStore } from "@/lib/store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +12,11 @@ export function NotesManager() {
   const notes = useStore((s) => s.notes);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
+  const lang = useLang();
+  const area = useRef<HTMLTextAreaElement>(null);
+  const [sel, setSel] = useState<[number, number]>([0, 0]);
+  const [fixing, setFixing] = useState(false);
+  const [undo, setUndo] = useState<{ id: string; body: string } | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.toLowerCase();
@@ -19,6 +27,27 @@ export function NotesManager() {
 
   const activeId = selected && notes.some((n) => n.id === selected) ? selected : filtered[0]?.id ?? null;
   const active = notes.find((n) => n.id === activeId) ?? null;
+  const hasSel = sel[1] > sel[0];
+
+  async function fix() {
+    if (!active || fixing) return;
+    const [a, b] = hasSel ? sel : [0, active.body.length];
+    const part = active.body.slice(a, b);
+    if (!part.trim()) return;
+    setFixing(true);
+    try {
+      const { text } = await polishNote({ data: { text: part, lang } });
+      if (!text) throw new Error("empty");
+      setUndo({ id: active.id, body: active.body });
+      updateNote(active.id, { body: active.body.slice(0, a) + text + active.body.slice(b) });
+      setSel([0, 0]);
+      toast.success(lang === "pt" ? "Texto corrigido" : "Text fixed");
+    } catch {
+      toast.error(lang === "pt" ? "A IA não conseguiu corrigir agora." : "AI couldn't fix it right now.");
+    } finally {
+      setFixing(false);
+    }
+  }
 
   return (
     <div className="grid gap-4 lg:grid-cols-[20rem_1fr]">
@@ -84,7 +113,28 @@ export function NotesManager() {
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Button size="sm" variant="outline" onClick={fix} disabled={fixing || !active.body.trim()}>
+                <Sparkles className="mr-1.5 h-4 w-4 text-primary" />
+                {fixing
+                  ? lang === "pt" ? "Corrigindo…" : "Fixing…"
+                  : hasSel
+                    ? lang === "pt" ? "Corrigir seleção com IA" : "Fix selection with AI"
+                    : lang === "pt" ? "Corrigir texto com IA" : "Fix text with AI"}
+              </Button>
+              {undo?.id === active.id && (
+                <Button size="sm" variant="ghost" onClick={() => { updateNote(undo.id, { body: undo.body }); setUndo(null); }}>
+                  <Undo2 className="mr-1.5 h-4 w-4" />
+                  {lang === "pt" ? "Desfazer" : "Undo"}
+                </Button>
+              )}
+              <span className="text-[11px] text-muted-foreground">
+                {lang === "pt" ? "Selecione um trecho para corrigir só ele." : "Select a part to fix only that."}
+              </span>
+            </div>
             <textarea
+              ref={area}
+              onSelect={(e) => setSel([e.currentTarget.selectionStart, e.currentTarget.selectionEnd])}
               value={active.body}
               onChange={(e) => updateNote(active.id, { body: e.target.value })}
               placeholder="Write freely…"
