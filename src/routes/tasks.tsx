@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import type { EstimateUnit, Priority } from "@/lib/types";
+import { VoiceAiPanel } from "@/components/VoiceAiPanel";
+import { organizeTasks } from "@/lib/ai.functions";
+import { useLang } from "@/lib/i18n";
 
 export const Route = createFileRoute("/tasks")({
   head: () => ({
@@ -46,6 +49,28 @@ function TasksPage() {
   const tasks = useStore((s) => s.tasks);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Today");
   const [form, setForm] = useState(emptyForm);
+  const lang = useLang();
+  const runAi = async (text: string) => {
+    const d = new Date();
+    const now = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    const { items } = await organizeTasks({ data: { text, lang, now } });
+    for (const it of [...items].reverse()) {
+      const dl = it.deadline ? new Date(it.deadline).getTime() : null;
+      const est = it.estimateMin && it.estimateMin > 0 ? Math.round(it.estimateMin) : null;
+      addTask({
+        title: it.title,
+        priority: it.priority,
+        estimateMin: est,
+        estimateValue: est,
+        estimateUnit: "min",
+        deadline: null,
+        deadlineAt: dl && !Number.isNaN(dl) ? dl : null,
+        goal: it.goal,
+        timeSpentMin: 0,
+      });
+    }
+    return items.length;
+  };
 
   const today = new Date();
   const isToday = (ts: number) => new Date(ts).toDateString() === today.toDateString();
@@ -66,6 +91,12 @@ function TasksPage() {
           Work that has to get done. Give it a deadline, an estimate, or just start the clock.
         </p>
       </header>
+
+      <VoiceAiPanel
+        title={lang === "pt" ? "Fale ou escreva suas tarefas — a IA organiza" : "Speak or type your tasks — AI organizes them"}
+        placeholder={lang === "pt" ? "Ex.: entregar relatório até sexta 18h, estudar 1 hora de inglês…" : "E.g. ship the report by Friday 6pm, study English for 1 hour…"}
+        run={runAi}
+      />
 
       <form
         className="panel grid gap-4 p-5"
