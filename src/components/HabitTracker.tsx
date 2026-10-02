@@ -5,6 +5,9 @@ import { bestHabitStreak, dayKey, habitStreak, weekDays } from "@/lib/stats";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { VoiceAiPanel } from "@/components/VoiceAiPanel";
+import { organizeHabits } from "@/lib/ai.functions";
+import { useLang } from "@/lib/i18n";
 
 const ICONS = ["📚", "🏃", "💧", "🧘", "🌅", "💻", "🎯", "🚫"];
 
@@ -17,6 +20,13 @@ export function HabitTracker() {
   const [icon, setIcon] = useState(ICONS[0]!);
   const [frequency, setFrequency] = useState(7);
   const [goal, setGoal] = useState("");
+  const lang = useLang();
+  const runAi = async (text: string) => {
+    const { items } = await organizeHabits({ data: { text, lang } });
+    for (const it of items)
+      addHabit({ name: it.name, icon: it.icon || "🎯", frequency: Math.min(7, Math.max(1, Math.round(it.frequency))), goal: it.goal });
+    return items.length;
+  };
 
   const weekTotal = habits.length * 7;
   const weekDone = habits.reduce(
@@ -130,6 +140,12 @@ export function HabitTracker() {
           </table>
         )}
       </section>
+
+      <VoiceAiPanel
+        title={lang === "pt" ? "Fale ou escreva seus hábitos — a IA organiza" : "Speak or type your habits — AI organizes them"}
+        placeholder={lang === "pt" ? "Ex.: beber 2L de água todo dia, correr 3x por semana…" : "E.g. drink 2L of water daily, run 3x a week…"}
+        run={runAi}
+      />
 
       <form
         className="panel grid gap-3 p-5 sm:grid-cols-[auto_1fr_auto_1fr_auto]"
