@@ -14,12 +14,11 @@ import { Route as CalendarRouteImport } from './routes/calendar'
 import { Route as HabitsRouteImport } from './routes/habits'
 import { Route as InterestsRouteImport } from './routes/interests'
 import { Route as NotesRouteImport } from './routes/notes'
-import { Route as NotionRouteImport } from './routes/notion'
 import { Route as RoutineRouteImport } from './routes/routine'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SomedayRouteImport } from './routes/someday'
 import { Route as StatisticsRouteImport } from './routes/statistics'
 import { Route as TasksRouteImport } from './routes/tasks'
-import { Route as OauthNotionReturnRouteImport } from './routes/oauth.notion.return'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,11 +45,6 @@ const NotesRoute = NotesRouteImport.update({
   path: '/notes',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NotionRoute = NotionRouteImport.update({
-  id: '/notion',
-  path: '/notion',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const RoutineRoute = RoutineRouteImport.update({
   id: '/routine',
   path: '/routine',
@@ -59,6 +53,11 @@ const RoutineRoute = RoutineRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SomedayRoute = SomedayRouteImport.update({
+  id: '/someday',
+  path: '/someday',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StatisticsRoute = StatisticsRouteImport.update({
@@ -71,11 +70,6 @@ const TasksRoute = TasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OauthNotionReturnRoute = OauthNotionReturnRouteImport.update({
-  id: '/oauth/notion/return',
-  path: '/oauth/notion/return',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -83,12 +77,11 @@ export interface FileRoutesByFullPath {
   '/habits': typeof HabitsRoute
   '/interests': typeof InterestsRoute
   '/notes': typeof NotesRoute
-  '/notion': typeof NotionRoute
   '/routine': typeof RoutineRoute
   '/settings': typeof SettingsRoute
+  '/someday': typeof SomedayRoute
   '/statistics': typeof StatisticsRoute
   '/tasks': typeof TasksRoute
-  '/oauth/notion/return': typeof OauthNotionReturnRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -96,12 +89,11 @@ export interface FileRoutesByTo {
   '/habits': typeof HabitsRoute
   '/interests': typeof InterestsRoute
   '/notes': typeof NotesRoute
-  '/notion': typeof NotionRoute
   '/routine': typeof RoutineRoute
   '/settings': typeof SettingsRoute
+  '/someday': typeof SomedayRoute
   '/statistics': typeof StatisticsRoute
   '/tasks': typeof TasksRoute
-  '/oauth/notion/return': typeof OauthNotionReturnRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -110,12 +102,11 @@ export interface FileRoutesById {
   '/habits': typeof HabitsRoute
   '/interests': typeof InterestsRoute
   '/notes': typeof NotesRoute
-  '/notion': typeof NotionRoute
   '/routine': typeof RoutineRoute
   '/settings': typeof SettingsRoute
+  '/someday': typeof SomedayRoute
   '/statistics': typeof StatisticsRoute
   '/tasks': typeof TasksRoute
-  '/oauth/notion/return': typeof OauthNotionReturnRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -125,12 +116,11 @@ export interface FileRouteTypes {
     | '/habits'
     | '/interests'
     | '/notes'
-    | '/notion'
     | '/routine'
     | '/settings'
+    | '/someday'
     | '/statistics'
     | '/tasks'
-    | '/oauth/notion/return'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -138,12 +128,11 @@ export interface FileRouteTypes {
     | '/habits'
     | '/interests'
     | '/notes'
-    | '/notion'
     | '/routine'
     | '/settings'
+    | '/someday'
     | '/statistics'
     | '/tasks'
-    | '/oauth/notion/return'
   id:
     | '__root__'
     | '/'
@@ -151,12 +140,11 @@ export interface FileRouteTypes {
     | '/habits'
     | '/interests'
     | '/notes'
-    | '/notion'
     | '/routine'
     | '/settings'
+    | '/someday'
     | '/statistics'
     | '/tasks'
-    | '/oauth/notion/return'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,12 +153,11 @@ export interface RootRouteChildren {
   HabitsRoute: typeof HabitsRoute
   InterestsRoute: typeof InterestsRoute
   NotesRoute: typeof NotesRoute
-  NotionRoute: typeof NotionRoute
   RoutineRoute: typeof RoutineRoute
   SettingsRoute: typeof SettingsRoute
+  SomedayRoute: typeof SomedayRoute
   StatisticsRoute: typeof StatisticsRoute
   TasksRoute: typeof TasksRoute
-  OauthNotionReturnRoute: typeof OauthNotionReturnRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -210,13 +197,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/notion': {
-      id: '/notion'
-      path: '/notion'
-      fullPath: '/notion'
-      preLoaderRoute: typeof NotionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/routine': {
       id: '/routine'
       path: '/routine'
@@ -229,6 +209,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/someday': {
+      id: '/someday'
+      path: '/someday'
+      fullPath: '/someday'
+      preLoaderRoute: typeof SomedayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/statistics': {
@@ -245,13 +232,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TasksRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/oauth/notion/return': {
-      id: '/oauth/notion/return'
-      path: '/oauth/notion/return'
-      fullPath: '/oauth/notion/return'
-      preLoaderRoute: typeof OauthNotionReturnRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -261,12 +241,11 @@ const rootRouteChildren: RootRouteChildren = {
   HabitsRoute: HabitsRoute,
   InterestsRoute: InterestsRoute,
   NotesRoute: NotesRoute,
-  NotionRoute: NotionRoute,
   RoutineRoute: RoutineRoute,
   SettingsRoute: SettingsRoute,
+  SomedayRoute: SomedayRoute,
   StatisticsRoute: StatisticsRoute,
   TasksRoute: TasksRoute,
-  OauthNotionReturnRoute: OauthNotionReturnRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
