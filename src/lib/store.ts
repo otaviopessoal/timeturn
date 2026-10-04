@@ -8,6 +8,7 @@ import type {
   Routine,
   RoutineActivity,
   Session,
+  SomedayItem,
   Task,
   TimerState,
 } from "./types";
@@ -57,6 +58,7 @@ export const defaultState = (): AppState => ({
   sessions: [],
   routines: [],
   events: [],
+  someday: [],
   scratch: "",
   timer: {
     kind: "focus",
@@ -112,6 +114,7 @@ export function hydrate() {
         interests: Array.isArray(parsed.interests) ? parsed.interests : [],
         routines: Array.isArray(parsed.routines) ? parsed.routines : [],
         events: Array.isArray(parsed.events) ? parsed.events : [],
+        someday: Array.isArray(parsed.someday) ? parsed.someday : [],
         tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map(migrateTask) : [],
       };
     }
@@ -373,3 +376,20 @@ export const updateEvent = (id: string, patch: Partial<CalendarEvent>) =>
 
 export const removeEvent = (id: string) =>
   setState((s) => ({ ...s, events: s.events.filter((e) => e.id !== id) }));
+
+/* ---------------- someday ("want to do") ---------------- */
+
+export const addSomeday = (item: Pick<SomedayItem, "title" | "description">) =>
+  setState((s) => ({
+    ...s,
+    someday: [{ ...item, id: uid(), done: false, createdAt: Date.now() }, ...s.someday],
+  }));
+
+export const updateSomeday = (id: string, patch: Partial<SomedayItem>) =>
+  setState((s) => ({ ...s, someday: s.someday.map((i) => (i.id === id ? { ...i, ...patch } : i)) }));
+
+export const toggleSomeday = (id: string) =>
+  setState((s) => ({ ...s, someday: s.someday.map((i) => (i.id === id ? { ...i, done: !i.done } : i)) }));
+
+export const removeSomeday = (id: string) =>
+  setState((s) => ({ ...s, someday: s.someday.filter((i) => i.id !== id) }));

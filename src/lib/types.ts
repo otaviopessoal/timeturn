@@ -145,6 +145,14 @@ export type CalendarEvent = {
   updatedAt: number;
 };
 
+export type SomedayItem = {
+  id: string;
+  title: string;
+  description: string;
+  done: boolean;
+  createdAt: number;
+};
+
 export type AppState = {
   version: 1;
   userName: string | null;
@@ -156,6 +164,7 @@ export type AppState = {
   sessions: Session[];
   routines: Routine[];
   events: CalendarEvent[];
+  someday: SomedayItem[];
   scratch: string;
   timer: TimerState;
 };

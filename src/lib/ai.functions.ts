@@ -129,3 +129,45 @@ export const organizeHabits = createServerFn({ method: "POST" })
     const p = z.object({ items: z.array(HabitItem) }).safeParse(JSON.parse(out || "{}"));
     return { items: p.success ? p.data.items : [] };
   });
+
+const SomedaySchema = z.object({ title: z.string(), description: z.string() });
+
+/** On-demand: turns free text (typed or spoken) into "want to do" items. */
+export const organizeSomeday = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ text: z.string().min(1).max(6000), lang: z.enum(["en", "pt"]) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const out = await streamResponseText({
+      instructions:
+        (data.lang === "pt"
+          ? "Transforme o que o usuário disse em uma lista de coisas que ele quer fazer ou lembrar, em português. "
+          : "Turn what the user said into a list of things they want to do or remember. ") +
+        "title = short and clear. description = one short sentence of context, or empty string. No dates unless mentioned. Don't invent items.",
+      text: data.text,
+      schema: {
+        name: "someday",
+        schema: {
+          type: "object",
+          additionalProperties: false,
+          required: ["items"],
+          properties: {
+            items: {
+              type: "array",
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: ["title", "description"],
+                properties: {
+                  title: { type: "string" },
+                  description: { type: "string" },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    const p = z.object({ items: z.array(SomedaySchema) }).safeParse(JSON.parse(out || "{}"));
+    return { items: p.success ? p.data.items : [] };
+  });
