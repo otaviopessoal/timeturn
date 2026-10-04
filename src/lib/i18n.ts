@@ -199,4 +199,23 @@ Object.assign(STRINGS, {
   notionConflict: { en: "Conflict — choose a version", pt: "Conflito — escolha uma versão" },
   notionKeepMine: { en: "Keep TIME TURN", pt: "Manter TIME TURN" },
   notionKeepTheirs: { en: "Keep Notion", pt: "Manter Notion" },
+  navSomeday: { en: "Want to Do", pt: "Quero Fazer" },
+  somedaySubtitle: {
+    en: "Things you want to do or remember. No dates, no pressure — just don't forget.",
+    pt: "Coisas que você quer fazer ou lembrar. Sem data, sem pressão — só para não esquecer.",
+  },
+  somedayNew: { en: "New item", pt: "Novo item" },
+  somedayTitlePh: { en: "e.g. buy pre-workout", pt: "ex: comprar um pré-treino" },
+  somedayDesc: { en: "Description (optional)", pt: "Descrição (opcional)" },
+  somedayDescPh: { en: "Details, links, why… (optional)", pt: "Detalhes, links, por quê… (opcional)" },
+  somedayAdd: { en: "Add to list", pt: "Adicionar à lista" },
+  somedayEmpty: {
+    en: "Nothing here yet. Add something you don't want to forget.",
+    pt: "Nada aqui ainda. Adicione algo que você não quer esquecer.",
+  },
+  somedayDone: { en: "Done", pt: "Feito" },
+  somedayAiPh: {
+    en: "Speak or type everything on your mind: buy pre-workout, fix my iPhone, call the bank…",
+    pt: "Fale ou digite tudo que está na cabeça: comprar pré-treino, arrumar meu iphone, ligar pro banco…",
+  },
 });

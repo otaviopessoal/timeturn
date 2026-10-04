@@ -1,11 +1,11 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BarChart3,
-  BookOpen,
   CalendarClock,
   CalendarDays,
   CheckSquare,
   Compass,
+  Lightbulb,
   Repeat,
   Settings as SettingsIcon,
   StickyNote,
@@ -33,7 +33,7 @@ export const NAV = [
   { to: "/habits", label: "Habits", key: "navHabits", icon: Repeat },
   { to: "/interests", label: "Interests", key: "navInterests", icon: Compass },
   { to: "/notes", label: "Notes", key: "navNotes", icon: StickyNote },
-  { to: "/notion", label: "Notion", key: "navNotion", icon: BookOpen },
+  { to: "/someday", label: "Want to Do", key: "navSomeday", icon: Lightbulb },
   { to: "/statistics", label: "Statistics", key: "navStatistics", icon: BarChart3 },
   { to: "/settings", label: "Settings", key: "navSettings", icon: SettingsIcon },
 ] as const;
