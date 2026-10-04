@@ -7,8 +7,8 @@
 - [x] Fix blank preview (login provider wiring + login card hidden behind background)
 - [ ] Sign out in header
 - [x] Calendar tab: month/week/day, appointments, task deadlines, routine blocks, focus sessions
-- [x] Notion tab: page, secure connect flow, pick database, import/send tasks, disconnect
-- [ ] Notion: link the Notion connector client (needs user approval)
+- [x] Notion tab REMOVED at user request (routes deleted)
+- [x] "Want to Do" (/someday): no-date list, title+description, edit/done/delete, voice+AI organize
 - [x] Login only with unique nickname + password (no verification email), optional recovery email
 - [x] Use uploaded logo: dark round icon as favicon, full logo in sidebar/login
 - [x] Áudio (gravar e transcrever) + IA em Tarefas, Rotina (consertar) e Hábitos
