@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ACCENTS, exportData, importData, resetData, setName, updateSettings, useStore } from "@/lib/store";
 import { useTimer } from "@/lib/timer";
 import { playAlert } from "@/lib/sound";
+import { notifyPermission, playUrgency, requestNotifyPermission, speak } from "@/lib/notify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -237,6 +238,7 @@ function SettingsPage() {
         <Row label="Deadline approaching" hint="Highlights the deadline bar on Focus">
           <Switch checked={settings.notifyDeadline} onCheckedChange={(v) => updateSettings({ notifyDeadline: v })} />
         </Row>
+        <NotifyExtras />
       </Section>
 
       <Section title="Data">
@@ -294,5 +296,69 @@ function SettingsPage() {
         </Row>
       </Section>
     </div>
+  );
+}
+
+function NotifyExtras() {
+  const settings = useStore((s) => s.settings);
+  const pt = settings.language === "pt";
+  const [perm, setPerm] = useState(() => (typeof window === "undefined" ? "default" : notifyPermission()));
+  const L = (en: string, p: string) => (pt ? p : en);
+  return (
+    <>
+      <Row
+        label={L("Device notifications", "Notificações no aparelho")}
+        hint={L("Show alerts even when the tab is in the background", "Mostra avisos mesmo com a aba em segundo plano")}
+      >
+        {perm === "granted" ? (
+          <span className="text-xs text-primary">{L("Allowed", "Permitido")}</span>
+        ) : perm === "unsupported" ? (
+          <span className="text-xs text-muted-foreground">{L("Not supported", "Não suportado")}</span>
+        ) : (
+          <Button size="sm" variant="secondary" onClick={async () => setPerm(await requestNotifyPermission())}>
+            {perm === "denied" ? L("Blocked in browser", "Bloqueado no navegador") : L("Allow", "Permitir")}
+          </Button>
+        )}
+      </Row>
+      <Row
+        label={L("Reminders", "Lembretes")}
+        hint={L(
+          "Routine start, appointments 10 min before, task deadlines. Sound changes with priority.",
+          "Início da rotina, compromissos 10 min antes, prazos de tarefas. O som muda com a prioridade.",
+        )}
+      >
+        <Switch checked={settings.notifyReminders} onCheckedChange={(v) => updateSettings({ notifyReminders: v })} />
+      </Row>
+      <Row label={L("Speak reminders", "Falar os lembretes")} hint={L("Reads the reminder out loud", "Lê o lembrete em voz alta")}>
+        <Switch checked={settings.notifySpeak} onCheckedChange={(v) => updateSettings({ notifySpeak: v })} />
+      </Row>
+      <Row
+        label={L("Daily check-ins", "Check-ins do dia")}
+        hint={L(
+          "Max 3 a day: habits at 13:00, your list at 18:00, reflection at 21:30 — only when relevant.",
+          "No máximo 3 por dia: hábitos às 13h, sua lista às 18h, reflexão às 21h30 — só quando fizer sentido.",
+        )}
+      >
+        <Switch checked={settings.notifyCheckins} onCheckedChange={(v) => updateSettings({ notifyCheckins: v })} />
+      </Row>
+      <Row label={L("Test sounds", "Testar sons")}>
+        <div className="flex flex-wrap gap-1.5">
+          {(["low", "medium", "high"] as const).map((lv) => (
+            <Button
+              key={lv}
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                playUrgency(lv, settings.volume);
+                if (settings.notifySpeak)
+                  setTimeout(() => speak(L(`${lv} priority reminder`, `Lembrete de prioridade ${lv === "low" ? "baixa" : lv === "medium" ? "média" : "alta"}`), settings.language), 1200);
+              }}
+            >
+              {lv === "low" ? L("Low", "Baixa") : lv === "medium" ? L("Medium", "Média") : L("High", "Alta")}
+            </Button>
+          ))}
+        </div>
+      </Row>
+    </>
   );
 }

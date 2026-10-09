@@ -98,6 +98,12 @@ export type Settings = {
   notifyTimer: boolean;
   notifyBreak: boolean;
   notifyDeadline: boolean;
+  /** Routine/calendar/task reminders with priority-based sounds. */
+  notifyReminders: boolean;
+  /** Speak reminders out loud. */
+  notifySpeak: boolean;
+  /** Gentle daily check-ins (habits, reflection, want-to-do list). */
+  notifyCheckins: boolean;
   musicUrl: string;
   /** Ambient background scene id (see lib/backgrounds). */
   background: string;

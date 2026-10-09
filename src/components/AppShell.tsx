@@ -23,6 +23,7 @@ import { HeaderBar } from "./HeaderBar";
 import { AmbientBackground } from "./AmbientBackground";
 import { AuthScreen, PasswordResetScreen } from "./AuthScreen";
 import { Logo } from "@/components/Logo";
+import { ReminderEngine } from "./ReminderEngine";
 
 
 export const NAV = [
@@ -176,6 +177,7 @@ function ShellBody({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen w-full">
       <AmbientBackground />
+      <ReminderEngine />
       <div className={cn(dim, immersive && "opacity-30 hover:opacity-100")}>
         <SideNav />
       </div>
