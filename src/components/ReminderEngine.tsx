@@ -36,7 +36,7 @@ export function ReminderEngine() {
       const nowMin = now.getHours() * 60 + now.getMinutes();
       const due: Reminder[] = [];
       // Only fire within a 3-minute window so opening the app late doesn't spam old alerts.
-      const inWindow = (target: number) => nowMin >= target && nowMin - target < 3;
+      const inWindow = (target: number) => nowMin >= target && nowMin - target < 15;
 
       if (s.notifyReminders) {
         const routine = st.routines.find((r) => r.date === today);
@@ -64,7 +64,7 @@ export function ReminderEngine() {
           if (t.done || !t.deadlineAt) continue;
           const left = (t.deadlineAt - now.getTime()) / 60000;
           const lead = t.priority === "high" ? 60 : 30;
-          if (left > lead || left < lead - 3) continue;
+          if (left > lead || left < lead - 15) continue;
           due.push({
             id: `t:${t.id}:${t.deadlineAt}`,
             level: t.priority,
@@ -132,7 +132,14 @@ export function ReminderEngine() {
     };
     tick();
     const id = setInterval(tick, 20000);
-    return () => clearInterval(id);
+    const onWake = () => document.visibilityState === "visible" && tick();
+    document.addEventListener("visibilitychange", onWake);
+    window.addEventListener("focus", onWake);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onWake);
+      window.removeEventListener("focus", onWake);
+    };
   }, []);
 
   return null;
