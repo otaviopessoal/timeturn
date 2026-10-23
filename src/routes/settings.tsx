@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { currentPushSub, disablePush, enablePush, isIOS, isStandalone } from "@/lib/push";
 import { toast } from "sonner";
 import { ACCENTS, exportData, importData, resetData, setName, updateSettings, useStore } from "@/lib/store";
 import { useTimer } from "@/lib/timer";
@@ -361,5 +362,41 @@ function NotifyExtras() {
         </div>
       </Row>
     </>
+  );
+}
+
+function PushRow({ L }: { L: (en: string, p: string) => string }) {
+  const [on, setOn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [needsInstall, setNeedsInstall] = useState(false);
+  useEffect(() => {
+    setNeedsInstall(isIOS() && !isStandalone());
+    void currentPushSub().then((s) => setOn(!!s));
+  }, []);
+  return (
+    <Row
+      label={L("Push on this device (site closed)", "Avisos neste aparelho (site fechado)")}
+      hint={
+        needsInstall
+          ? L("iPhone: tap Share → Add to Home Screen, open TIME TURN from the icon, then turn this on.", "iPhone: toque em Compartilhar → Adicionar à Tela de Início, abra o TIME TURN pelo ícone e ligue aqui.")
+          : L("Reminders arrive with sound even with the site closed. Turn on in each device.", "Os lembretes chegam com som mesmo com o site fechado. Ligue em cada aparelho.")
+      }
+    >
+      <Switch
+        checked={on}
+        disabled={busy || needsInstall}
+        onCheckedChange={async (v) => {
+          setBusy(true);
+          if (v) {
+            const r = await enablePush();
+            if (r === "ok") { setOn(true); toast.success(L("Push enabled on this device", "Avisos ligados neste aparelho")); }
+            else if (r === "denied") toast.error(L("Notifications are blocked in the browser settings", "As notificações estão bloqueadas nas configurações do navegador"));
+            else if (r === "unsupported") toast.error(L("This browser doesn't support push", "Este navegador não suporta avisos"));
+            else toast.error(L("Couldn't enable — try on the published site", "Não deu para ligar — tente no site publicado"));
+          } else { await disablePush(); setOn(false); }
+          setBusy(false);
+        }}
+      />
+    </Row>
   );
 }
