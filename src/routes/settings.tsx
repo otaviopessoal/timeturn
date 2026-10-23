@@ -320,6 +320,7 @@ function NotifyExtras() {
           </Button>
         )}
       </Row>
+      <PushRow L={L} />
       <Row
         label={L("Reminders", "Lembretes")}
         hint={L(
