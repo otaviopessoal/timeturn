@@ -10,7 +10,7 @@ function localParts(tz: string, now: Date) {
     f = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   }
   const p = Object.fromEntries(f.formatToParts(now).map((x) => [x.type, x.value]));
-  return { day: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute), dom: Number(p.day) };
+  return { day: `${p["year"]}-${p["month"]}-${p["day"]}`, min: Number(p["hour"]) * 60 + Number(p["minute"]), dom: Number(p["day"]) };
 }
 const toMin = (hm: string) => {
   const [h = 0, m = 0] = String(hm || "0:0").split(":").map(Number);

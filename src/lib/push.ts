@@ -41,8 +41,8 @@ export async function enablePush(): Promise<"ok" | "denied" | "unsupported" | "e
       {
         user_id: u.user.id,
         endpoint: sub.endpoint,
-        p256dh: j.keys.p256dh!,
-        auth: j.keys.auth!,
+        p256dh: j.keys["p256dh"]!,
+        auth: j.keys["auth"]!,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Sao_Paulo",
       },
       { onConflict: "endpoint" },
