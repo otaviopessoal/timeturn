@@ -19,6 +19,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SomedayRouteImport } from './routes/someday'
 import { Route as StatisticsRouteImport } from './routes/statistics'
 import { Route as TasksRouteImport } from './routes/tasks'
+import { Route as ApiPublicPushTickRouteImport } from './routes/api/public/push-tick'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const TasksRoute = TasksRouteImport.update({
   path: '/tasks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPushTickRoute = ApiPublicPushTickRouteImport.update({
+  id: '/api/public/push-tick',
+  path: '/api/public/push-tick',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/someday': typeof SomedayRoute
   '/statistics': typeof StatisticsRoute
   '/tasks': typeof TasksRoute
+  '/api/public/push-tick': typeof ApiPublicPushTickRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/someday': typeof SomedayRoute
   '/statistics': typeof StatisticsRoute
   '/tasks': typeof TasksRoute
+  '/api/public/push-tick': typeof ApiPublicPushTickRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -107,6 +115,7 @@ export interface FileRoutesById {
   '/someday': typeof SomedayRoute
   '/statistics': typeof StatisticsRoute
   '/tasks': typeof TasksRoute
+  '/api/public/push-tick': typeof ApiPublicPushTickRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/someday'
     | '/statistics'
     | '/tasks'
+    | '/api/public/push-tick'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/someday'
     | '/statistics'
     | '/tasks'
+    | '/api/public/push-tick'
   id:
     | '__root__'
     | '/'
@@ -145,6 +156,7 @@ export interface FileRouteTypes {
     | '/someday'
     | '/statistics'
     | '/tasks'
+    | '/api/public/push-tick'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,6 +170,7 @@ export interface RootRouteChildren {
   SomedayRoute: typeof SomedayRoute
   StatisticsRoute: typeof StatisticsRoute
   TasksRoute: typeof TasksRoute
+  ApiPublicPushTickRoute: typeof ApiPublicPushTickRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -232,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TasksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/push-tick': {
+      id: '/api/public/push-tick'
+      path: '/api/public/push-tick'
+      fullPath: '/api/public/push-tick'
+      preLoaderRoute: typeof ApiPublicPushTickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -246,6 +266,7 @@ const rootRouteChildren: RootRouteChildren = {
   SomedayRoute: SomedayRoute,
   StatisticsRoute: StatisticsRoute,
   TasksRoute: TasksRoute,
+  ApiPublicPushTickRoute: ApiPublicPushTickRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

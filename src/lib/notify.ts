@@ -71,7 +71,7 @@ export async function requestNotifyPermission() {
 export function showSystemNotification(title: string, body: string, urgent: boolean) {
   if (!notifySupported() || Notification.permission !== "granted") return;
   try {
-    new Notification(title, { body, icon: "/favicon.png", tag: title + body, requireInteraction: urgent });
+    new Notification(title, { body, icon: "/favicon.png", tag: title, requireInteraction: urgent });
   } catch {
     /* some mobile browsers only allow notifications via service worker */
   }
