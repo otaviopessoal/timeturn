@@ -95,11 +95,7 @@ function SettingsPage() {
         </Row>
         <Row
           label={local ? t("useAccount") : t("useThisDevice")}
-          hint={
-            local
-              ? undefined
-              : t("localHint")
-          }
+          hint={local ? "" : t("localHint")}
         >
           <Button
             variant="secondary"
