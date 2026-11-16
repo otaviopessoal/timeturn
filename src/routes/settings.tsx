@@ -6,6 +6,8 @@ import { ACCENTS, exportData, importData, resetData, setName, updateSettings, us
 import { useTimer } from "@/lib/timer";
 import { playAlert } from "@/lib/sound";
 import { notifyPermission, playUrgency, requestNotifyPermission, speak } from "@/lib/notify";
+import { isLocalMode, leaveLocalMode, setLocalMode } from "@/lib/local-mode";
+import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -55,6 +57,9 @@ function SettingsPage() {
   const [name, setNameValue] = useState(state.userName ?? "");
   const t = useT();
   const lang = useLang();
+  const { session } = useAuth();
+  const [local, setLocal] = useState(false);
+  useEffect(() => setLocal(isLocalMode()), []);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">

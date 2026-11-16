@@ -50,8 +50,23 @@ export function HeaderBar() {
   const timer = useTimer();
   const t = useT();
   const locale = localeFor(useLang());
+  const [local, setLocal] = useState(false);
+  useEffect(() => setLocal(isLocalMode()), []);
 
   const initials = (userName ?? "?").trim().slice(0, 1).toUpperCase();
+
+  async function exit() {
+    if (isLocalMode()) {
+      leaveLocalMode();
+      return;
+    }
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      /* backend unreachable — still leave the account screen */
+    }
+    window.location.reload();
+  }
 
   return (
     <header className="sticky top-0 z-30 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-background/55 px-4 py-3 backdrop-blur-xl sm:px-6">
@@ -79,11 +94,20 @@ export function HeaderBar() {
         <QuickStart />
         <div className="hidden text-right sm:block">
           <div className="text-sm font-medium leading-tight">{userName}</div>
-          <div className="text-[11px] text-muted-foreground">{t("focusReady")}</div>
+          <div className="text-[11px] text-muted-foreground">{local ? t("modeLocal") : t("modeAccount")}</div>
         </div>
         <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground">
           {initials}
         </div>
+        <button
+          type="button"
+          onClick={exit}
+          title={t("signOut")}
+          aria-label={t("signOut")}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+        >
+          <LogOut className="h-4 w-4" />
+        </button>
       </div>
     </header>
 
