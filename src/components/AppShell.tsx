@@ -17,6 +17,7 @@ import { TimerProvider } from "@/lib/timer";
 import { FocusModeProvider, useFocusMode } from "@/lib/focus-mode";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { loadUserWorkspace, startCloudSync } from "@/lib/cloud";
+import { isLocalMode, setLocalMode } from "@/lib/local-mode";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { HeaderBar } from "./HeaderBar";
@@ -59,10 +60,12 @@ function AccountGate({ children }: { children: ReactNode }) {
   const { session, loading, recovery, clearRecovery } = useAuth();
   const t = useT();
   const [ready, setReady] = useState(false);
+  const [local, setLocal] = useState(false);
   const [workspaceUser, setWorkspaceUser] = useState<string | null>(null);
 
   useEffect(() => {
     hydrate();
+    setLocal(isLocalMode());
     setReady(true);
   }, []);
 
@@ -92,8 +95,17 @@ function AccountGate({ children }: { children: ReactNode }) {
   }, [userId, session]);
 
   if (!ready || loading) return null;
+  if (local) return <>{children}</>;
   if (recovery) return <PasswordResetScreen onDone={clearRecovery} />;
-  if (!session) return <AuthScreen />;
+  if (!session)
+    return (
+      <AuthScreen
+        onLocalMode={() => {
+          setLocalMode(true);
+          window.location.reload();
+        }}
+      />
+    );
   if (workspaceUser !== userId) {
     return (
       <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">
