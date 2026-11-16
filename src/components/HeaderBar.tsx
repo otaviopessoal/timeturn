@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { isLocalMode, leaveLocalMode } from "@/lib/local-mode";
 import { updateSettings, useStore } from "@/lib/store";
 import { useTimer, formatMs } from "@/lib/timer";
 import { useLang, useT, localeFor } from "@/lib/i18n";

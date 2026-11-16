@@ -30,6 +30,8 @@ const TXT = {
     invalid: "Nickname must be 3–24 characters: letters, numbers, _ or .",
     wrong: "Wrong nickname or password.",
     created: "Account created!",
+    localGo: "Continue without an account",
+    localHint: "Everything stays in this browser. Nothing runs on a server, so it costs nothing.",
   },
   pt: {
     login: "Entrar",
@@ -45,10 +47,12 @@ const TXT = {
     invalid: "O apelido precisa ter 3–24 caracteres: letras, números, _ ou .",
     wrong: "Apelido ou senha incorretos.",
     created: "Conta criada!",
+    localGo: "Continuar sem conta",
+    localHint: "Tudo fica neste navegador. Nada roda em servidor, então não custa nada.",
   },
 };
 
-export function AuthScreen() {
+export function AuthScreen({ onLocalMode }: { onLocalMode?: () => void }) {
   const s = TXT[useLang()];
   const [mode, setMode] = useState<Mode>("login");
   const [nick, setNick] = useState("");
@@ -153,6 +157,15 @@ export function AuthScreen() {
             {mode === "login" ? s.none : s.have}
           </button>
         </div>
+
+        {onLocalMode && (
+          <div className="mt-6 border-t border-border pt-5">
+            <Button type="button" variant="secondary" className="h-11 w-full" onClick={onLocalMode}>
+              {s.localGo}
+            </Button>
+            <p className="mt-2 text-center text-[11px] leading-relaxed text-muted-foreground">{s.localHint}</p>
+          </div>
+        )}
       </div>
     </div>
   );
