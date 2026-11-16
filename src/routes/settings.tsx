@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ACCENTS, exportData, importData, resetData, setName, updateSettings, useStore } from "@/lib/store";
 import { useTimer } from "@/lib/timer";
@@ -84,6 +85,53 @@ function SettingsPage() {
             </Button>
           </div>
         </Row>
+      </Section>
+
+      <Section title={t("accountSection")}>
+        <Row label={t("whereData")} hint={local ? t("freeModeBody") : t("accountSynced")}>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+            {local ? t("modeLocal") : t("modeAccount")}
+          </span>
+        </Row>
+        <Row
+          label={local ? t("useAccount") : t("useThisDevice")}
+          hint={
+            local
+              ? undefined
+              : t("localHint")
+          }
+        >
+          <Button
+            variant="secondary"
+            onClick={() => {
+              if (local) {
+                leaveLocalMode();
+                return;
+              }
+              setLocalMode(true);
+              window.location.reload();
+            }}
+          >
+            {local ? t("useAccount") : t("useThisDevice")}
+          </Button>
+        </Row>
+        {!local && session && (
+          <Row label={t("signOut")}>
+            <Button
+              variant="secondary"
+              onClick={async () => {
+                try {
+                  await supabase.auth.signOut();
+                } catch {
+                  /* backend unreachable — still leave the account */
+                }
+                window.location.reload();
+              }}
+            >
+              {t("signOut")}
+            </Button>
+          </Row>
+        )}
       </Section>
 
       <Section title="Timer">
