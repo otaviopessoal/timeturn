@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { isLocalMode } from "./local-mode";
 
 type AuthValue = {
   session: Session | null;
@@ -22,6 +23,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [recovery, setRecovery] = useState(false);
 
   useEffect(() => {
+    // Free mode: never contact the server, so the database stays asleep.
+    if (isLocalMode()) {
+      setSession(null);
+      setLoading(false);
+      return;
+    }
     let active = true;
     const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
       if (!active) return;

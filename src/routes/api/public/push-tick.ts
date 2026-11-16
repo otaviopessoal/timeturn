@@ -62,10 +62,16 @@ function computeDue(st: any, tz: string, now: Date): Due[] {
   return due;
 }
 
+// Free mode: the every-minute server check is switched off.
+// Turning this back on keeps the database awake 24/7 and spends Cloud credits.
+const PUSH_TICK_ENABLED: boolean = false;
+
 export const Route = createFileRoute("/api/public/push-tick")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        // Answer without touching the database so it can stay asleep.
+        if (!PUSH_TICK_ENABLED) return Response.json({ sent: 0, disabled: true });
         const token = /^Bearer (\S+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
         if (!token) return new Response("Unauthorized", { status: 401 });
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

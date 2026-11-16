@@ -1,11 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { currentPushSub, disablePush, enablePush, isIOS, isStandalone } from "@/lib/push";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { ACCENTS, exportData, importData, resetData, setName, updateSettings, useStore } from "@/lib/store";
 import { useTimer } from "@/lib/timer";
 import { playAlert } from "@/lib/sound";
 import { notifyPermission, playUrgency, requestNotifyPermission, speak } from "@/lib/notify";
+import { isLocalMode, leaveLocalMode, setLocalMode } from "@/lib/local-mode";
+import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -55,6 +57,9 @@ function SettingsPage() {
   const [name, setNameValue] = useState(state.userName ?? "");
   const t = useT();
   const lang = useLang();
+  const { session } = useAuth();
+  const [local, setLocal] = useState(false);
+  useEffect(() => setLocal(isLocalMode()), []);
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -80,6 +85,49 @@ function SettingsPage() {
             </Button>
           </div>
         </Row>
+      </Section>
+
+      <Section title={t("accountSection")}>
+        <Row label={t("whereData")} hint={local ? t("freeModeBody") : t("accountSynced")}>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+            {local ? t("modeLocal") : t("modeAccount")}
+          </span>
+        </Row>
+        <Row
+          label={local ? t("useAccount") : t("useThisDevice")}
+          hint={local ? "" : t("localHint")}
+        >
+          <Button
+            variant="secondary"
+            onClick={() => {
+              if (local) {
+                leaveLocalMode();
+                return;
+              }
+              setLocalMode(true);
+              window.location.reload();
+            }}
+          >
+            {local ? t("useAccount") : t("useThisDevice")}
+          </Button>
+        </Row>
+        {!local && session && (
+          <Row label={t("signOut")}>
+            <Button
+              variant="secondary"
+              onClick={async () => {
+                try {
+                  await supabase.auth.signOut();
+                } catch {
+                  /* backend unreachable — still leave the account */
+                }
+                window.location.reload();
+              }}
+            >
+              {t("signOut")}
+            </Button>
+          </Row>
+        )}
       </Section>
 
       <Section title="Timer">
@@ -366,37 +414,17 @@ function NotifyExtras() {
 }
 
 function PushRow({ L }: { L: (en: string, p: string) => string }) {
-  const [on, setOn] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [needsInstall, setNeedsInstall] = useState(false);
-  useEffect(() => {
-    setNeedsInstall(isIOS() && !isStandalone());
-    void currentPushSub().then((s) => setOn(!!s));
-  }, []);
   return (
     <Row
-      label={L("Push on this device (site closed)", "Avisos neste aparelho (site fechado)")}
-      hint={
-        needsInstall
-          ? L("iPhone: tap Share → Add to Home Screen, open TIME TURN from the icon, then turn this on.", "iPhone: toque em Compartilhar → Adicionar à Tela de Início, abra o TIME TURN pelo ícone e ligue aqui.")
-          : L("Reminders arrive with sound even with the site closed. Turn on in each device.", "Os lembretes chegam com som mesmo com o site fechado. Ligue em cada aparelho.")
-      }
+      label={L("Alerts with the site closed", "Avisos com o site fechado")}
+      hint={L(
+        "Off in free mode. On, the site checks every minute, which keeps the database awake 24/7 and spends credits. Alerts still play with the site open.",
+        "Desligado no modo gratuito. Ligado, o site verifica a cada minuto, o banco fica acordado 24h e isso gasta créditos. Os avisos continuam tocando com o site aberto.",
+      )}
     >
-      <Switch
-        checked={on}
-        disabled={busy || needsInstall}
-        onCheckedChange={async (v) => {
-          setBusy(true);
-          if (v) {
-            const r = await enablePush();
-            if (r === "ok") { setOn(true); toast.success(L("Push enabled on this device", "Avisos ligados neste aparelho")); }
-            else if (r === "denied") toast.error(L("Notifications are blocked in the browser settings", "As notificações estão bloqueadas nas configurações do navegador"));
-            else if (r === "unsupported") toast.error(L("This browser doesn't support push", "Este navegador não suporta avisos"));
-            else toast.error(L("Couldn't enable — try on the published site", "Não deu para ligar — tente no site publicado"));
-          } else { await disablePush(); setOn(false); }
-          setBusy(false);
-        }}
-      />
+      <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+        {L("Off", "Desligado")}
+      </span>
     </Row>
   );
 }

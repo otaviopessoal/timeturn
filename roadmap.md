@@ -5,7 +5,7 @@
 - [x] Auth screen (sign up, log in, forgot password) + password reset
 - [x] Per-user data: load/save whole app state in cloud, migrate local data on first login
 - [x] Fix blank preview (login provider wiring + login card hidden behind background)
-- [ ] Sign out in header
+- [x] Sign out in header
 - [x] Calendar tab: month/week/day, appointments, task deadlines, routine blocks, focus sessions
 - [x] Notion tab REMOVED at user request (routes deleted)
 - [x] "Want to Do" (/someday): no-date list, title+description, edit/done/delete, voice+AI organize
@@ -14,3 +14,8 @@
 - [x] Áudio (gravar e transcrever) + IA em Tarefas, Rotina (consertar) e Hábitos
 - [x] Notas: selecionar trecho e botão de IA corrige só a seleção
 - [x] Logo original do usuário de volta
+- [x] Free mode: app usable without an account (local browser only), zero server calls
+- [x] Every-minute server check switched off so the database can stay asleep
+- [x] Account section in Settings (device only / account, switch, sign out)
+- [ ] Delete the every-minute push schedule inside the database once the backend is back up
+- [ ] Password recovery flow (recovery e-mail is stored, but there is no "forgot password" yet)

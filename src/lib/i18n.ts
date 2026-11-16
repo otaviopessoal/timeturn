@@ -219,3 +219,28 @@ Object.assign(STRINGS, {
     pt: "Fale ou digite tudo que está na cabeça: comprar pré-treino, arrumar meu iphone, ligar pro banco…",
   },
 });
+
+Object.assign(STRINGS, {
+  modeLocal: { en: "This device only", pt: "Só neste dispositivo" },
+  modeAccount: { en: "Saved to your account", pt: "Salvo na sua conta" },
+  useWithoutAccount: { en: "Continue without an account", pt: "Continuar sem conta" },
+  localHint: {
+    en: "Everything stays in this browser. Nothing runs on a server, so it costs nothing.",
+    pt: "Tudo fica neste navegador. Nada roda em servidor, então não custa nada.",
+  },
+  accountSection: { en: "Account", pt: "Conta" },
+  whereData: { en: "Where your data lives", pt: "Onde seus dados ficam" },
+  useThisDevice: { en: "Use this device only", pt: "Usar só este dispositivo" },
+  useAccount: { en: "Use an account", pt: "Usar uma conta" },
+  freeModeTitle: { en: "Free mode", pt: "Modo gratuito" },
+  freeModeBody: {
+    en: "No account and no server: tasks, routine, notes and alerts all run inside this browser. The AI buttons still use the free monthly AI allowance.",
+    pt: "Sem conta e sem servidor: tarefas, rotina, notas e avisos rodam dentro deste navegador. Os botões de IA ainda usam a cota mensal gratuita de IA.",
+  },
+  pushClosedTitle: { en: "Alerts with the site closed", pt: "Avisos com o site fechado" },
+  pushClosedHint: {
+    en: "Off in free mode. On, the site checks every minute, which keeps the database awake 24/7 and spends credits. Alerts still play with the site open.",
+    pt: "Desligado no modo gratuito. Ligado, o site verifica a cada minuto, o banco fica acordado 24h e isso gasta créditos. Os avisos continuam tocando com o site aberto.",
+  },
+  off: { en: "Off", pt: "Desligado" },
+});
