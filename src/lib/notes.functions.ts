@@ -1,3 +1,4 @@
+import { aiTarget } from "./ai.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -10,27 +11,22 @@ const Input = z.object({
 export const polishNote = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("AI is not configured");
+    const ai = aiTarget();
 
     const instructions =
       data.lang === "pt"
         ? "Você revisa anotações. Corrija ortografia, acentuação, pontuação e gramática, e organize em parágrafos ou listas quando ajudar a leitura. Mantenha o sentido, o tom e o idioma original. Não adicione conteúdo novo. Responda apenas com o texto revisado."
         : "You polish notes. Fix spelling, punctuation and grammar, and organize into paragraphs or lists when it helps readability. Keep the meaning, tone and original language. Do not add new content. Reply with the revised text only.";
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+    const res = await fetch(`${ai.base}/responses`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Lovable-API-Key": key,
-        "X-Lovable-AIG-SDK": "fetch",
-      },
+      headers: { "Content-Type": "application/json", ...ai.headers },
       body: JSON.stringify({
-        model: "openai/gpt-6-astra",
+        model: ai.model,
         instructions,
         input: [{ role: "user", content: [{ type: "input_text", text: data.text }] }],
         stream: true,
-        reasoning: { effort: "low", summary: "auto" },
+        reasoning: ai.reasoning,
         store: false,
       }),
     });

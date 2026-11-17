@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { readSse, streamResponseText } from "./ai.server";
+import { aiTarget, readSse, streamResponseText } from "./ai.server";
 
 /** Transcribes a short voice recording (base64) into text. */
 export const transcribeAudio = createServerFn({ method: "POST" })
@@ -8,20 +8,19 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     z.object({ audio: z.string().min(10).max(14_000_000), mime: z.string(), lang: z.enum(["en", "pt"]) }).parse(d),
   )
   .handler(async ({ data }) => {
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("AI is not configured");
+    const ai = aiTarget();
     const bytes = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
     const type = data.mime.startsWith("audio/") ? data.mime.split(";")[0]! : "audio/webm";
     const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
     const form = new FormData();
-    form.append("model", "google/gemini-3.5-transcribe");
+    form.append("model", ai.sttModel);
     form.append("file", new File([bytes], `voice.${ext}`, { type }));
     form.append("response_format", "json");
     form.append("stream", "true");
-    form.append("language", data.lang === "pt" ? "pt-BR" : "en");
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/audio/transcriptions", {
+    form.append("language", ai.own ? data.lang : data.lang === "pt" ? "pt-BR" : "en");
+    const res = await fetch(`${ai.base}/audio/transcriptions`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}` },
+      headers: ai.own ? ai.headers : { Authorization: `Bearer ${process.env["LOVABLE_API_KEY"]}` },
       body: form,
     });
     if (!res.ok || !res.body) {

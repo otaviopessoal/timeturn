@@ -1,3 +1,4 @@
+import { aiTarget } from "./ai.server";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
@@ -46,23 +47,18 @@ const schema = {
 export const organizeRoutine = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
-    const key = process.env["LOVABLE_API_KEY"];
-    if (!key) throw new Error("AI is not configured");
+    const ai = aiTarget();
 
     const instructions =
       data.lang === "pt"
         ? "Você organiza rotinas diárias. Converta a descrição do usuário em blocos de rotina realistas e em ordem cronológica, em JSON. Use os horários citados; quando faltar horário, estime algo razoável. Títulos curtos em português. Não invente muitas atividades além do que foi dito."
         : "You organize daily routines. Turn the user's description into realistic, chronologically ordered routine blocks as JSON. Respect any times given; estimate reasonable ones when missing. Keep titles short. Don't invent many extra activities.";
 
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+    const res = await fetch(`${ai.base}/responses`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Lovable-API-Key": key,
-        "X-Lovable-AIG-SDK": "fetch",
-      },
+      headers: { "Content-Type": "application/json", ...ai.headers },
       body: JSON.stringify({
-        model: "openai/gpt-6-astra",
+        model: ai.model,
         instructions,
         input: [
           {
@@ -71,7 +67,7 @@ export const organizeRoutine = createServerFn({ method: "POST" })
           },
         ],
         stream: true,
-        reasoning: { effort: "low", summary: "auto" },
+        reasoning: ai.reasoning,
         store: false,
         text: {
           format: { type: "json_schema", name: "routine_plan", strict: true, schema },

@@ -1,20 +1,44 @@
+/** Picks the AI provider: the user's own OpenAI key when set, otherwise the built-in gateway. Server-only. */
+export function aiTarget() {
+  const own = process.env["OPENAI_API_KEY"];
+  if (own) {
+    return {
+      own: true,
+      base: "https://api.openai.com/v1",
+      headers: { Authorization: `Bearer ${own}` } as Record<string, string>,
+      model: "gpt-5-mini",
+      sttModel: "gpt-4o-mini-transcribe",
+      reasoning: { effort: "low" },
+    };
+  }
+  const key = process.env["LOVABLE_API_KEY"];
+  if (!key) throw new Error("AI is not configured");
+  return {
+    own: false,
+    base: "https://ai.gateway.lovable.dev/v1",
+    headers: { "Lovable-API-Key": key, "X-Lovable-AIG-SDK": "fetch" } as Record<string, string>,
+    model: "openai/gpt-6-astra",
+    sttModel: "google/gemini-3.5-transcribe",
+    reasoning: { effort: "low", summary: "auto" },
+  };
+}
+
 /** Streams a Responses call and returns the final text. Server-only. */
 export async function streamResponseText(opts: {
   instructions: string;
   text: string;
   schema?: { name: string; schema: unknown };
 }): Promise<string> {
-  const key = process.env["LOVABLE_API_KEY"];
-  if (!key) throw new Error("AI is not configured");
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+  const ai = aiTarget();
+  const res = await fetch(`${ai.base}/responses`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Lovable-API-Key": key, "X-Lovable-AIG-SDK": "fetch" },
+    headers: { "Content-Type": "application/json", ...ai.headers },
     body: JSON.stringify({
-      model: "openai/gpt-6-astra",
+      model: ai.model,
       instructions: opts.instructions,
       input: [{ role: "user", content: [{ type: "input_text", text: opts.text }] }],
       stream: true,
-      reasoning: { effort: "low", summary: "auto" },
+      reasoning: ai.reasoning,
       store: false,
       ...(opts.schema
         ? { text: { format: { type: "json_schema", name: opts.schema.name, strict: true, schema: opts.schema.schema } } }
