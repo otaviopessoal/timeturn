@@ -1,25 +1,13 @@
 /** Picks the AI provider: the user's own OpenAI key when set, otherwise the built-in gateway. Server-only. */
-export function aiTarget() {
-  const own = process.env["OPENAI_API_KEY"];
-  if (own) {
-    return {
-      own: true,
-      base: "https://api.openai.com/v1",
-      headers: { Authorization: `Bearer ${own}` } as Record<string, string>,
-      model: "gpt-5-mini",
-      sttModel: "gpt-4o-mini-transcribe",
-      reasoning: { effort: "low" },
-    };
-  }
-  const key = process.env["LOVABLE_API_KEY"];
-  if (!key) throw new Error("AI is not configured");
+export function aiTarget(apiKey?: string) {
+  if (!apiKey) throw new Error("Adicione sua chave do ChatGPT em Configurações → IA / Add your OpenAI key in Settings → AI");
   return {
-    own: false,
-    base: "https://ai.gateway.lovable.dev/v1",
-    headers: { "Lovable-API-Key": key, "X-Lovable-AIG-SDK": "fetch" } as Record<string, string>,
-    model: "openai/gpt-6-astra",
-    sttModel: "google/gemini-3.5-transcribe",
-    reasoning: { effort: "low", summary: "auto" },
+    own: true,
+    base: "https://api.openai.com/v1",
+    headers: { Authorization: `Bearer ${apiKey}` } as Record<string, string>,
+    model: "gpt-5-mini",
+    sttModel: "gpt-4o-mini-transcribe",
+    reasoning: { effort: "low" },
   };
 }
 
@@ -28,8 +16,9 @@ export async function streamResponseText(opts: {
   instructions: string;
   text: string;
   schema?: { name: string; schema: unknown };
+  apiKey?: string | undefined;
 }): Promise<string> {
-  const ai = aiTarget();
+  const ai = aiTarget(opts.apiKey);
   const res = await fetch(`${ai.base}/responses`, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...ai.headers },
@@ -47,6 +36,7 @@ export async function streamResponseText(opts: {
   });
   if (!res.ok || !res.body) {
     if (res.status === 429) throw new Error("rate_limited");
+    if (res.status === 401) throw new Error("invalid_api_key");
     if (res.status === 402) throw new Error("no_credits");
     throw new Error(`ai_error_${res.status}`);
   }

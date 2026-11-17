@@ -1,3 +1,4 @@
+import { getUserAiKey } from "@/lib/user-ai-key";
 import { useState } from "react";
 import { Flame, Plus, Trash2 } from "lucide-react";
 import { addHabit, removeHabit, toggleHabitDay, useStore } from "@/lib/store";
@@ -22,7 +23,7 @@ export function HabitTracker() {
   const [goal, setGoal] = useState("");
   const lang = useLang();
   const runAi = async (text: string) => {
-    const { items } = await organizeHabits({ data: { text, lang } });
+    const { items } = await organizeHabits({ data: { apiKey: getUserAiKey(), text, lang } });
     for (const it of items)
       addHabit({ name: it.name, icon: it.icon || "🎯", frequency: Math.min(7, Math.max(1, Math.round(it.frequency))), goal: it.goal });
     return items.length;

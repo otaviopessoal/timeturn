@@ -1,3 +1,4 @@
+import { getUserAiKey } from "@/lib/user-ai-key";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { CalendarClock, Hourglass, Plus } from "lucide-react";
@@ -53,7 +54,7 @@ function TasksPage() {
   const runAi = async (text: string) => {
     const d = new Date();
     const now = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    const { items } = await organizeTasks({ data: { text, lang, now } });
+    const { items } = await organizeTasks({ data: { apiKey: getUserAiKey(), text, lang, now } });
     for (const it of [...items].reverse()) {
       const dl = it.deadline ? new Date(it.deadline).getTime() : null;
       const est = it.estimateMin && it.estimateMin > 0 ? Math.round(it.estimateMin) : null;

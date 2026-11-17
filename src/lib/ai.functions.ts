@@ -5,10 +5,10 @@ import { aiTarget, readSse, streamResponseText } from "./ai.server";
 /** Transcribes a short voice recording (base64) into text. */
 export const transcribeAudio = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ audio: z.string().min(10).max(14_000_000), mime: z.string(), lang: z.enum(["en", "pt"]) }).parse(d),
+    z.object({ apiKey: z.string().max(400).optional(), audio: z.string().min(10).max(14_000_000), mime: z.string(), lang: z.enum(["en", "pt"]) }).parse(d),
   )
   .handler(async ({ data }) => {
-    const ai = aiTarget();
+    const ai = aiTarget(data.apiKey);
     const bytes = Uint8Array.from(atob(data.audio), (c) => c.charCodeAt(0));
     const type = data.mime.startsWith("audio/") ? data.mime.split(";")[0]! : "audio/webm";
     const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
@@ -20,7 +20,7 @@ export const transcribeAudio = createServerFn({ method: "POST" })
     form.append("language", ai.own ? data.lang : data.lang === "pt" ? "pt-BR" : "en");
     const res = await fetch(`${ai.base}/audio/transcriptions`, {
       method: "POST",
-      headers: ai.own ? ai.headers : { Authorization: `Bearer ${process.env["LOVABLE_API_KEY"]}` },
+      headers: ai.headers,
       body: form,
     });
     if (!res.ok || !res.body) {
@@ -51,10 +51,11 @@ export type AiHabit = z.infer<typeof HabitItem>;
 /** On-demand: turns free text (typed or spoken) into tasks. */
 export const organizeTasks = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ text: z.string().min(1).max(6000), lang: z.enum(["en", "pt"]), now: z.string() }).parse(d),
+    z.object({ apiKey: z.string().max(400).optional(), text: z.string().min(1).max(6000), lang: z.enum(["en", "pt"]), now: z.string() }).parse(d),
   )
   .handler(async ({ data }) => {
     const out = await streamResponseText({
+      apiKey: data.apiKey,
       instructions:
         (data.lang === "pt"
           ? "Transforme o que o usuário disse em tarefas claras e curtas, em português. "
@@ -93,9 +94,10 @@ export const organizeTasks = createServerFn({ method: "POST" })
 
 /** On-demand: turns free text into habits. */
 export const organizeHabits = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ text: z.string().min(1).max(6000), lang: z.enum(["en", "pt"]) }).parse(d))
+  .inputValidator((d: unknown) => z.object({ apiKey: z.string().max(400).optional(), text: z.string().min(1).max(6000), lang: z.enum(["en", "pt"]) }).parse(d))
   .handler(async ({ data }) => {
     const out = await streamResponseText({
+      apiKey: data.apiKey,
       instructions:
         (data.lang === "pt" ? "Transforme o que o usuário disse em hábitos, nomes curtos em português. " : "Turn what the user said into habits with short names. ") +
         "icon = one emoji. frequency = times per week (1-7). goal = short goal or empty string. Don't invent habits.",
@@ -134,10 +136,11 @@ const SomedaySchema = z.object({ title: z.string(), description: z.string() });
 /** On-demand: turns free text (typed or spoken) into "want to do" items. */
 export const organizeSomeday = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
-    z.object({ text: z.string().min(1).max(6000), lang: z.enum(["en", "pt"]) }).parse(d),
+    z.object({ apiKey: z.string().max(400).optional(), text: z.string().min(1).max(6000), lang: z.enum(["en", "pt"]) }).parse(d),
   )
   .handler(async ({ data }) => {
     const out = await streamResponseText({
+      apiKey: data.apiKey,
       instructions:
         (data.lang === "pt"
           ? "Transforme o que o usuário disse em uma lista de coisas que ele quer fazer ou lembrar, em português. "

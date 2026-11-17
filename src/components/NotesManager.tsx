@@ -1,3 +1,4 @@
+import { getUserAiKey } from "@/lib/user-ai-key";
 import { useMemo, useRef, useState } from "react";
 import { Pin, Plus, Search, Sparkles, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -36,7 +37,7 @@ export function NotesManager() {
     if (!part.trim()) return;
     setFixing(true);
     try {
-      const { text } = await polishNote({ data: { text: part, lang } });
+      const { text } = await polishNote({ data: { apiKey: getUserAiKey(), text: part, lang } });
       if (!text) throw new Error("empty");
       setUndo({ id: active.id, body: active.body });
       updateNote(active.id, { body: active.body.slice(0, a) + text + active.body.slice(b) });

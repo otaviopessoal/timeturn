@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 const Input = z.object({
+  apiKey: z.string().max(400).optional(),
   text: z.string().min(1).max(20000),
   lang: z.enum(["en", "pt"]).default("pt"),
 });
@@ -11,7 +12,7 @@ const Input = z.object({
 export const polishNote = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data }) => {
-    const ai = aiTarget();
+    const ai = aiTarget(data.apiKey);
 
     const instructions =
       data.lang === "pt"

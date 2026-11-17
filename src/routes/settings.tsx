@@ -15,6 +15,7 @@ import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
 import { BACKGROUNDS } from "@/lib/backgrounds";
 import { useLang, useT } from "@/lib/i18n";
+import { getUserAiKey, setUserAiKey } from "@/lib/user-ai-key";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -128,6 +129,10 @@ function SettingsPage() {
             </Button>
           </Row>
         )}
+      </Section>
+
+      <Section title={lang === "pt" ? "IA (sua chave do ChatGPT)" : "AI (your ChatGPT key)"}>
+        <AiKeyRow pt={lang === "pt"} />
       </Section>
 
       <Section title="Timer">
@@ -426,5 +431,51 @@ function PushRow({ L }: { L: (en: string, p: string) => string }) {
         {L("Off", "Desligado")}
       </span>
     </Row>
+  );
+}
+
+function AiKeyRow({ pt }: { pt: boolean }) {
+  const [val, setVal] = useState("");
+  const [saved, setSaved] = useState(false);
+  useEffect(() => setSaved(!!getUserAiKey()), []);
+  return (
+    <div className="space-y-2">
+      <p className="text-sm text-muted-foreground">
+        {pt
+          ? "Os botões de IA usam a sua própria chave da OpenAI. Ela fica salva só neste navegador. Crie a sua em platform.openai.com → API keys."
+          : "AI buttons use your own OpenAI key. It stays only in this browser. Create one at platform.openai.com → API keys."}
+      </p>
+      <div className="flex gap-2">
+        <Input
+          type="password"
+          autoComplete="off"
+          placeholder={saved ? (pt ? "Chave salva ••••" : "Key saved ••••") : "sk-..."}
+          value={val}
+          onChange={(e) => setVal(e.target.value)}
+        />
+        <Button
+          onClick={() => {
+            setUserAiKey(val);
+            setSaved(!!val.trim());
+            setVal("");
+            toast.success(pt ? "Chave salva" : "Key saved");
+          }}
+          disabled={!val.trim()}
+        >
+          {pt ? "Salvar" : "Save"}
+        </Button>
+        {saved && (
+          <Button
+            variant="outline"
+            onClick={() => {
+              setUserAiKey("");
+              setSaved(false);
+            }}
+          >
+            {pt ? "Remover" : "Remove"}
+          </Button>
+        )}
+      </div>
+    </div>
   );
 }

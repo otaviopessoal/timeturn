@@ -1,3 +1,4 @@
+import { getUserAiKey } from "@/lib/user-ai-key";
 import { useRef, useState } from "react";
 import { Loader2, Mic, Square } from "lucide-react";
 import { toast } from "sonner";
@@ -29,7 +30,7 @@ export function VoiceButton({ onText, className }: { onText: (t: string) => void
           const buf = new Uint8Array(await blob.arrayBuffer());
           let bin = "";
           for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-          const { text } = await transcribeAudio({ data: { audio: btoa(bin), mime, lang } });
+          const { text } = await transcribeAudio({ data: { apiKey: getUserAiKey(), audio: btoa(bin), mime, lang } });
           if (text) onText(text);
           else toast.error(lang === "pt" ? "Não entendi o áudio." : "Couldn't understand the audio.");
         } catch {

@@ -1,3 +1,4 @@
+import { getUserAiKey } from "@/lib/user-ai-key";
 import { useMemo, useState } from "react";
 import { CalendarDays, Check, Copy, Plus, Sparkles, Trash2 } from "lucide-react";
 import { VoiceButton } from "@/components/VoiceButton";
@@ -105,7 +106,7 @@ export function RoutinePlanner() {
     setAiBusy(true);
     setAiErr(false);
     try {
-      const res = await organizeRoutine({ data: { text: aiText.trim(), lang, date } });
+      const res = await organizeRoutine({ data: { apiKey: getUserAiKey(), text: aiText.trim(), lang, date } });
       if (!res.activities.length) {
         setAiErr(true);
         return;

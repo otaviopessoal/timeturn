@@ -1,3 +1,4 @@
+import { getUserAiKey } from "@/lib/user-ai-key";
 import { useState } from "react";
 import { Check, Lightbulb, Pencil, Plus, Trash2, X } from "lucide-react";
 import { addSomeday, removeSomeday, toggleSomeday, updateSomeday, useStore } from "@/lib/store";
@@ -145,7 +146,7 @@ export function SomedayManager() {
           title={t("aiTitle")}
           placeholder={t("somedayAiPh")}
           run={async (text) => {
-            const { items: parsed } = await organizeSomeday({ data: { text, lang } });
+            const { items: parsed } = await organizeSomeday({ data: { apiKey: getUserAiKey(), text, lang } });
             for (const p of parsed) addSomeday({ title: p.title, description: p.description });
             return parsed.length;
           }}

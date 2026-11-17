@@ -19,3 +19,4 @@
 - [x] Account section in Settings (device only / account, switch, sign out)
 - [ ] Delete the every-minute push schedule inside the database once the backend is back up
 - [ ] Password recovery flow (recovery e-mail is stored, but there is no "forgot password" yet)
+- [x] Each user enters own OpenAI key in Settings (stored in browser)
